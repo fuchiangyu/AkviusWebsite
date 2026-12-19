@@ -76,6 +76,17 @@ window.AkviusData = (() => {
 
   const versions = [
     {
+      key: "v0-4",
+      title: "V0.4",
+      href: "categories/logs/index.html#v0-4",
+      publishedAt: "2026-12-19",
+      notes: [
+        "Redesigned the homepage and navigation with Astra Ultra.",
+        "Moved the Chaghatay dictionary and Uyghur vocabulary trainer out of iframes and into the site.",
+        "Added shareable dictionary entries and kept filters in sync across flashcards, quizzes, and the word list.",
+      ],
+    },
+    {
       key: "v0-3",
       title: "V0.3",
       href: "categories/logs/index.html#v0-3",
