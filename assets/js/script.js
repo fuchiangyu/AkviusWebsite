@@ -1,8 +1,5 @@
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = document.querySelector(".nav-links");
-const brand = document.querySelector(".brand");
-const brandMark = document.querySelector(".brand-mark");
-let brandMenu = document.querySelector(".brand-menu");
 const currentPage = document.body.dataset.page;
 const themeToggle = document.querySelector(".theme-toggle");
 const randomLink = document.querySelector("[data-random-link]");
@@ -58,7 +55,7 @@ const saveLanguage = (language) => {
   }
 };
 
-let activeLanguage = getSavedLanguage() || "en";
+const activeLanguage = getSavedLanguage() || "en";
 
 const {
   translations = {},
@@ -185,7 +182,7 @@ const withCurrentTheme = (href) => {
     const isSameSiteFile = url.protocol === "file:";
     const isSameOriginHttp = url.protocol !== "file:" && url.origin === window.location.origin;
 
-    if (!isSameSiteFile && !isSameOriginHttp) return href;
+    if (!isSameSiteFile && (!isSameOriginHttp || getSavedTheme() === currentTheme)) return href;
 
     const [pathAndSearch, hash = ""] = href.split("#");
     const [path, search = ""] = pathAndSearch.split("?");
@@ -207,16 +204,19 @@ const rootPrefix = getRootPrefix();
 const localHref = (path) => withCurrentTheme(`${rootPrefix}${path}`);
 
 const formatDisplayDate = (value) => {
-  const date = new Date(`${value}T00:00:00+08:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
+  const date = new Date(value + "T00:00:00Z");
+  if (Number.isNaN(date.getTime()) || activeLanguage.startsWith("ug-")) return value;
+  return date.toLocaleDateString(languageMeta[activeLanguage].htmlLang, {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  });
 };
 
 const getNavigationMarkup = () => `
     <a href="${localHref("index.html")}" data-page="home">${t("navHome")}</a>
     <div class="nav-item nav-item-has-panel">
-      <button class="nav-panel-trigger" type="button" data-page="categories" data-href="${localHref("categories/index.html")}" aria-expanded="false">${t("navCategories")}</button>
-      <div class="nav-panel" aria-label="Category navigation">
+      <a href="${localHref("categories/index.html")}" data-page="categories">${t("navCategories")}</a>
+      <button class="nav-panel-trigger" type="button" aria-label="${t("navAllCategories")}" aria-expanded="false"></button>
+      <div class="nav-panel" aria-label="${t("navCategories")}">
         <a class="nav-panel-overview" href="${localHref("categories/index.html")}">${t("navAllCategories")}</a>
         <div class="nav-panel-group">
           <a class="nav-panel-title" href="${localHref("categories/languages/index.html")}">${t("navLanguages")}</a>
@@ -235,6 +235,7 @@ const getNavigationMarkup = () => `
         <div class="nav-panel-group">
           <a class="nav-panel-title" href="${localHref("categories/tools/index.html")}">${t("navTools")}</a>
           <a href="${localHref("categories/tools/apps/chaghatay-dictionary/index.html")}">${t("navDictionary")}</a>
+          <a href="${localHref("categories/tools/apps/uyghur-vocabulary-trainer/index.html")}">${t("postUyghurVocabTitle")}</a>
         </div>
         <div class="nav-panel-group">
           <a class="nav-panel-title" href="${localHref("categories/tags/index.html")}">${t("navTags")}</a>
@@ -245,31 +246,17 @@ const getNavigationMarkup = () => `
         <a class="nav-panel-overview" href="${localHref("categories/logs/index.html")}">${t("navLogs")}</a>
       </div>
     </div>
+    <a href="${localHref("categories/tools/index.html")}" data-page="tools">${t("navTools")}</a>
     <a href="${localHref("stats/index.html")}" data-page="stats">${t("navStats")}</a>
     <a href="${localHref("timeline/index.html")}" data-page="timeline">${t("navTimeline")}</a>
   `;
 
-const renderNavigation = () => {
-  if (!navLinks) return;
-
-  navLinks.innerHTML = getNavigationMarkup();
-  navLinks.classList.remove("open");
-
-  if (!brandMenu) {
-    navLinks.insertAdjacentHTML("afterend", '<div class="brand-menu" aria-label="Navigation menu"></div>');
-    brandMenu = document.querySelector(".brand-menu");
-  }
-
-  if (brandMenu) {
-    brandMenu.innerHTML = getNavigationMarkup();
-  }
-};
-
-renderNavigation();
+navLinks.innerHTML = getNavigationMarkup();
 
 const languageSwitcherMarkup = () => `
   <div class="language-switcher">
     <button class="language-toggle" type="button" aria-label="${t("languageLabel")}" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M3 12h18"/></svg>
       <span>${languageMeta[activeLanguage].short}</span>
     </button>
     <div class="language-menu" role="menu" aria-label="${t("languageLabel")}">
@@ -307,27 +294,17 @@ const renderLanguageSwitcher = () => {
   themeToggle.insertAdjacentHTML("beforebegin", languageSwitcherMarkup());
 
   const switcher = document.querySelector(".language-switcher");
-  const toggle = switcher?.querySelector(".language-toggle");
-
-  toggle?.addEventListener("click", () => {
-    const isOpen = switcher.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(isOpen));
-  });
-
   switcher?.querySelectorAll("[data-language-option]").forEach((button) => {
     button.addEventListener("click", () => {
       const nextLanguage = button.dataset.languageOption;
       if (!validLanguages.includes(nextLanguage)) return;
       saveLanguage(nextLanguage);
+      if (location.protocol === "file:" && getUrlTheme() && getUrlTheme() !== document.documentElement.dataset.theme) {
+        location.replace(withCurrentTheme(location.href));
+        return;
+      }
       window.location.reload();
     });
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!switcher?.contains(event.target)) {
-      switcher?.classList.remove("open");
-      toggle?.setAttribute("aria-expanded", "false");
-    }
   });
 };
 
@@ -335,12 +312,8 @@ renderLanguageSwitcher();
 
 const staticTextBindings = [
   [".hero-copy .eyebrow", "homeEyebrow"],
-  [".hero-copy h1", "homeTitle"],
   [".hero-copy .hero-text", "homeText"],
-  [".hero-actions .primary-action", "randomEntry"],
-  [".hero-actions .secondary-action", "categoriesButton"],
   [".hero-status > span", "location"],
-  [".visual-label", "personalCard"],
   [".mood-status p", "mood"],
   [".khagan-name > span", "khaganLabel"],
   [".template-category-index .section-heading .eyebrow", "categoriesEyebrow"],
@@ -360,7 +333,7 @@ const staticTextBindings = [
   ["#logs > p", "categoryLogsDesc"],
   [".stats-copy .eyebrow", "statsEyebrow"],
   [".stats-copy .page-title", "statsTitle"],
-  [".stats-copy > p", "statsText"],
+  [".stats-copy > p:not(.eyebrow)", "statsText"],
   ['[href*="timeline/index.html"][aria-label="Open timeline"] > p', "sinceFounded"],
   ["[data-current-version-card] > p", "currentVersion"],
   ["[data-top-liked-card] > p", "mostLikedPost"],
@@ -369,13 +342,10 @@ const staticTextBindings = [
   ["[data-trending-tag-meta]", "noTagData"],
   ["[data-recent-update-card] > p", "recentUpdate"],
   ["[data-recent-update-title]", "noPostYet"],
-  [".dashboard-feature-head .eyebrow", "newUpdatePost"],
   [".timeline-intro .eyebrow", "timelineEyebrow"],
   [".timeline-intro .page-title", "timelineTitle"],
-  [".timeline-intro > p", "timelineText"],
+  [".timeline-intro > p:not(.eyebrow)", "timelineText"],
   [".timeline-updates > span", "newUpdates"],
-  [".stats-panel-heading > span", "statsVisitsTitle"],
-  [".chart-date-control > span", "statsDateLabel"],
   ["[data-log-page-title]", "logPageTitle"],
   [".article-toc-label", "contents"],
 ];
@@ -424,6 +394,9 @@ const articleTextBindings = {
 const applyLanguage = () => {
   const meta = languageMeta[activeLanguage] || languageMeta.en;
   document.documentElement.lang = meta.htmlLang;
+  document.documentElement.dir = activeLanguage === "ug-trad" ? "rtl" : "ltr";
+  const headline = document.querySelector(".hero-copy h1");
+  if (headline && activeLanguage !== "en") headline.textContent = t("homeTitle");
   document.documentElement.dataset.language = activeLanguage;
 
   document.querySelectorAll(".language-toggle span").forEach((node) => {
@@ -492,11 +465,14 @@ const applyLanguage = () => {
     node.textContent = getLocalizedVersionNote(version);
   });
 
+  document.querySelectorAll("time[datetime]").forEach((time) => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(time.dateTime)) time.textContent = formatDisplayDate(time.dateTime);
+  });
+
   normalizeVisibleText();
 };
 
 applyLanguage();
-normalizeVisibleText();
 
 const shouldRecordVisit = (() => {
   try {
@@ -510,137 +486,72 @@ const shouldRecordVisit = (() => {
 
 let siteVisitState = siteData.getVisitState();
 
-const updateNavPanelHeights = () => {
-  document.querySelectorAll(".nav-item-has-panel").forEach((item) => {
-    const panel = item.querySelector(".nav-panel");
-    if (!panel) return;
+const menus = [
+  [navToggle, navLinks],
+  [document.querySelector(".nav-panel-trigger"), document.querySelector(".nav-item")],
+  [document.querySelector(".language-toggle"), document.querySelector(".language-switcher")],
+];
 
-    const menu = item.closest(".brand-menu, .nav-links");
-    const shouldMeasure = menu?.classList.contains("open") && item.classList.contains("panel-open");
-    panel.style.setProperty("--nav-panel-height", shouldMeasure ? `${panel.scrollHeight + 28}px` : "0px");
-  });
+const setMenu = (trigger, panel, open) => {
+  trigger.setAttribute("aria-expanded", String(open));
+  panel.classList.toggle("open", open);
 };
 
-const setExpandedNavItem = (item, expanded) => {
-  const button = item.querySelector(".nav-panel-trigger");
-  item.classList.toggle("panel-open", expanded);
-  button?.setAttribute("aria-expanded", String(expanded));
-};
-
-const openNavItem = (item) => {
-  const menu = item.closest(".brand-menu, .nav-links");
-  if (!menu?.classList.contains("open")) return;
-
-  menu.querySelectorAll(".nav-item-has-panel.panel-open").forEach((openItem) => {
-    if (openItem !== item) {
-      setExpandedNavItem(openItem, false);
-    }
-  });
-
-  setExpandedNavItem(item, true);
-  updateNavPanelHeights();
-};
-
-document.querySelectorAll(".nav-item-has-panel").forEach((item) => {
-  const panel = item.querySelector(".nav-panel");
-  if (!panel) return;
-
-  const expandToContent = () => {
-    openNavItem(item);
-  };
-
-  const collapseToState = () => {
-    if (item.classList.contains("panel-open")) return;
-    panel.style.setProperty("--nav-panel-height", "0px");
-  };
-
-  item.addEventListener("pointerenter", expandToContent);
-  item.addEventListener("focusin", expandToContent);
-  item.addEventListener("pointerleave", collapseToState);
-  item.addEventListener("focusout", () => window.setTimeout(collapseToState, 0));
-});
-
-const toggleNavigation = () => {
-  const menu = brandMenu || navLinks;
-  const isOpen = menu.classList.toggle("open");
-  navToggle?.setAttribute("aria-expanded", String(isOpen));
-  brand?.setAttribute("aria-expanded", String(isOpen));
-  brandMark?.setAttribute("aria-expanded", String(isOpen));
-  updateNavPanelHeights();
-};
-
-navToggle?.addEventListener("click", toggleNavigation);
-
-brand?.addEventListener("click", toggleNavigation);
-
-document.querySelectorAll(".nav-panel-trigger").forEach((button) => {
-  button.classList.toggle("active", button.dataset.page === currentPage);
-  button.addEventListener("click", () => {
-    const menu = button.closest(".brand-menu, .nav-links");
-    const shouldToggle = window.matchMedia("(max-width: 880px)").matches || menu?.classList.contains("open");
-    if (!shouldToggle) {
-      window.location.href = button.dataset.href;
-      return;
-    }
-
-    const item = button.closest(".nav-item");
-    const isOpen = !item.classList.contains("panel-open");
-    if (isOpen) {
-      openNavItem(item);
-      return;
-    }
-
-    setExpandedNavItem(item, false);
-    updateNavPanelHeights();
+menus.forEach(([trigger, panel]) => {
+  trigger.addEventListener("click", () => {
+    setMenu(trigger, panel, !panel.classList.contains("open"));
   });
 });
 
-themeToggle?.addEventListener("click", () => {
+const closeOutside = (event) => {
+  menus.forEach(([trigger, panel]) => {
+    if (!trigger.contains(event.target) && !panel.contains(event.target)) setMenu(trigger, panel, false);
+  });
+};
+document.addEventListener("click", closeOutside);
+document.addEventListener("focusin", closeOutside);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const menu = menus.findLast(([, panel]) => panel.classList.contains("open"));
+  if (menu) {
+    setMenu(...menu, false);
+    menu[0].focus();
+  }
+});
+
+navLinks.querySelector(`[data-page="${currentPage}"]`)?.setAttribute("aria-current", "page");
+document.querySelectorAll(".social-links a").forEach((link) => {
+  link.title = link.getAttribute("aria-label");
+});
+
+themeToggle.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(nextTheme);
   saveTheme(nextTheme);
+  if (getUrlTheme() && location.protocol !== "file:") {
+    const url = new URL(location.href);
+    url.searchParams.set(themeParamKey, nextTheme);
+    history.replaceState(null, "", url);
+  }
 });
 
-const sectionLinks = [...document.querySelectorAll(".nav-links a, .brand-menu a")];
-
-sectionLinks.forEach((link) => {
-  link.classList.toggle("active", link.dataset.page === currentPage);
-
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    brandMenu?.classList.remove("open");
-    navToggle?.setAttribute("aria-expanded", "false");
-    brand?.setAttribute("aria-expanded", "false");
-    brandMark?.setAttribute("aria-expanded", "false");
-  });
-});
-
-document.querySelectorAll('a[href$=".html"], a[href*=".html#"], a[href*=".html?"]').forEach((link) => {
-  link.addEventListener("click", () => {
-    link.href = withCurrentTheme(link.getAttribute("href"));
-  });
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href]");
+  if (!link || !link.pathname.endsWith(".html") || link.getAttribute("href").startsWith("#")) return;
+  link.href = withCurrentTheme(link.getAttribute("href"));
 });
 
 document.querySelectorAll(".article-toc").forEach((toc) => {
   const toggle = toc.querySelector(".article-toc-toggle");
   const setTocOpen = (open) => {
     toc.classList.toggle("is-open", open);
-    toc.classList.toggle("is-collapsed-by-click", !open);
     toc.setAttribute("aria-expanded", String(open));
     toggle?.setAttribute("aria-expanded", String(open));
-    if (!open) toggle?.blur();
   };
 
+  setTocOpen(window.matchMedia("(min-width: 901px)").matches);
   toggle?.addEventListener("click", () => {
     setTocOpen(!toc.classList.contains("is-open"));
-  });
-
-  toc.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => setTocOpen(true));
-  });
-
-  toc.addEventListener("pointerleave", () => {
-    toc.classList.remove("is-collapsed-by-click");
   });
 });
 
@@ -648,14 +559,6 @@ const renderCategoryCounts = (counts) => {
   document.querySelectorAll("[data-category-count]").forEach((stat) => {
     const key = stat.dataset.categoryCount;
     const count = counts[key] ?? 0;
-    const label = getLocalizedCountLabel(key, count);
-    const wrapper = stat.closest("strong");
-
-    if (wrapper?.querySelector("[data-category-count-label]")) {
-      wrapper.textContent = `${siteData.formatCount(count)} ${label}`;
-      return;
-    }
-
     stat.textContent = siteData.formatCount(count);
   });
 
@@ -696,6 +599,14 @@ const getLocalizedSearchItem = (item) => {
       kind: kindKey ? t(kindKey) : item.kind,
       title: getLocalizedPostTitle(siteData.postTargets.find((post) => post.key === item.key)),
       description: getLocalizedPostSummary(siteData.postTargets.find((post) => post.key === item.key)),
+    };
+  }
+
+  if (item.key === "tool-uyghur-vocabulary-trainer") {
+    return {
+      kind: t("navTools"),
+      title: t("postUyghurVocabTitle"),
+      description: t("toolUyghurVocabDesc"),
     };
   }
 
@@ -809,6 +720,18 @@ const renderSiteSearch = () => {
 };
 
 siteSearchInput?.addEventListener("input", renderSiteSearch);
+if (siteSearchResults) {
+  siteSearchInput.addEventListener("focus", renderSiteSearch);
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".site-search")) siteSearchResults.hidden = true;
+  });
+  document.querySelector(".site-search").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      siteSearchInput.focus();
+      siteSearchResults.hidden = true;
+    }
+  });
+}
 
 document.querySelectorAll("[data-sort-posts]").forEach((list) => {
   [...list.querySelectorAll(".article-card")]
@@ -838,7 +761,7 @@ const renderLikeButton = (button, count) => {
   value.textContent = siteData.formatCount(count);
   button.setAttribute(
     "aria-label",
-    Number.isFinite(Number(count)) ? `Like this page. ${Number(count).toLocaleString("en-US")} likes` : "Like this page. Likes unavailable",
+    count != null && Number.isFinite(Number(count)) ? `Like this page. ${Number(count).toLocaleString("en-US")} likes` : "Like this page. Likes unavailable",
   );
 };
 
@@ -852,10 +775,12 @@ const renderLikeButtons = () => {
 renderLikeButtons();
 
 likeButtons.forEach((button) => {
+  button.disabled = !siteStats?.isEnabled();
   button.addEventListener("click", async () => {
     const key = button.dataset.likeKey;
     const target = siteData.pageLikeTargets[key] || {};
 
+    button.disabled = true;
     button.classList.remove("like-button-pulse");
     void button.offsetWidth;
     button.classList.add("like-button-pulse");
@@ -868,22 +793,13 @@ likeButtons.forEach((button) => {
         href: target.href || window.location.pathname,
         kind: target.kind || "page",
       });
-      if (stats) {
-        siteData.setRemoteStats(stats);
-        siteVisitState = siteData.getVisitState();
-        renderLikeButtons();
-        updateVisitCount();
-        renderTopLiked();
-        renderTrendingTag();
-        renderCombinedChart();
-      }
+      if (stats) refreshRemoteStats(stats);
+      button.removeAttribute("title");
     } catch {
-      siteData.setRemoteStats(null);
-      renderLikeButtons();
-      updateVisitCount();
-      renderTopLiked();
-      renderTrendingTag();
-      renderCombinedChart();
+      button.title = t("statsUnavailable");
+      button.querySelector("[data-like-value]").textContent = t("statsUnavailable");
+    } finally {
+      button.disabled = false;
     }
   });
 });
@@ -892,11 +808,16 @@ const liveClock = document.querySelector(".live-clock");
 const visitCount = document.querySelector("[data-visit-count]");
 const siteDays = document.querySelector("[data-site-days]");
 
-const updateLiveClock = () => {
-  if (!liveClock) return;
-
+const updateLiveClock = (clockFormatter) => {
   const now = new Date();
-  const parts = new Intl.DateTimeFormat("zh-CN", {
+  const parts = clockFormatter.formatToParts(now);
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  liveClock.textContent = `${value.year}-${value.month}-${value.day} ${value.hour}:${value.minute}:${value.second}`;
+  liveClock.setAttribute("datetime", now.toISOString());
+};
+
+if (liveClock) {
+  const clockFormatter = new Intl.DateTimeFormat("zh-CN", {
     timeZone: "Asia/Shanghai",
     year: "numeric",
     month: "2-digit",
@@ -905,60 +826,52 @@ const updateLiveClock = () => {
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
-  }).formatToParts(now);
-  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const formatted = `${Number(value.year)}/${Number(value.month)}/${Number(value.day)} ${value.hour}:${value.minute}:${value.second}`;
-
-  liveClock.textContent = formatted;
-  liveClock.setAttribute("datetime", now.toISOString());
-};
-
-updateLiveClock();
-setInterval(updateLiveClock, 1000);
+  });
+  updateLiveClock(clockFormatter);
+  setInterval(updateLiveClock, 1000, clockFormatter);
+}
 
 const updateVisitCount = () => {
   if (!visitCount) return;
   siteVisitState = siteData.getVisitState();
   document.querySelectorAll("[data-visit-count]").forEach((node) => {
     node.textContent = siteData.formatCount(siteVisitState.visits);
+    node.title = siteData.hasRemoteStats() ? "" : t("statsUnavailable");
   });
 };
 
 updateVisitCount();
 
-const resolveThemeHref = (href) => {
-  return withCurrentTheme(`${rootPrefix}${href}`);
-};
-
 const renderTopLiked = () => {
   const top = siteData.getTopLikedTarget("post");
   const count = Number(top?.count || 0);
   if (!top || count <= 0) {
+    const message = t(siteData.hasRemoteStats() ? "noLikedPost" : "statsUnavailable");
     document.querySelectorAll("[data-top-liked-card]").forEach((card) => {
       card.removeAttribute("href");
       card.classList.add("is-disabled");
       card.setAttribute("aria-disabled", "true");
       card.setAttribute("tabindex", "-1");
-      card.setAttribute("aria-label", t("noLikedPost"));
+      card.setAttribute("aria-label", message);
     });
 
     document.querySelectorAll("[data-top-liked-count]").forEach((node) => {
-      node.textContent = count > 0 ? siteData.formatCount(count) : "/";
+      node.textContent = siteData.formatCount(siteVisitState.visits === null ? null : 0);
     });
 
     document.querySelectorAll("[data-top-liked-title]").forEach((node) => {
-      node.textContent = t("noLikedPost");
+      node.textContent = message;
     });
 
     return;
   }
 
   document.querySelectorAll("[data-top-liked-card]").forEach((card) => {
-    card.href = resolveThemeHref(top.href);
+    card.href = localHref(top.href);
     card.classList.remove("is-disabled");
     card.removeAttribute("aria-disabled");
     card.removeAttribute("tabindex");
-    card.setAttribute("aria-label", top.title);
+    card.setAttribute("aria-label", getLocalizedPostTitle(top));
   });
 
   document.querySelectorAll("[data-top-liked-count]").forEach((node) => {
@@ -966,7 +879,7 @@ const renderTopLiked = () => {
   });
 
   document.querySelectorAll("[data-top-liked-title]").forEach((node) => {
-    node.textContent = top.key === "post-chaghatay-dictionary" ? t("postDictionaryTitle") : top.title;
+    node.textContent = getLocalizedPostTitle(top);
   });
 };
 
@@ -976,7 +889,7 @@ const renderTrendingTag = () => {
   const tag = siteData.getTrendingTag();
   if (!tag) {
     document.querySelectorAll("[data-trending-tag-card]").forEach((card) => {
-      card.href = resolveThemeHref("categories/tags/index.html");
+      card.href = localHref("categories/tags/index.html");
     });
 
     document.querySelectorAll("[data-trending-tag]").forEach((node) => {
@@ -991,7 +904,7 @@ const renderTrendingTag = () => {
   }
 
   document.querySelectorAll("[data-trending-tag-card]").forEach((card) => {
-    card.href = resolveThemeHref(tag.href);
+    card.href = localHref(tag.href);
   });
 
   document.querySelectorAll("[data-trending-tag]").forEach((node) => {
@@ -1009,64 +922,17 @@ const renderTrendingTag = () => {
 
 const renderRecentUpdate = () => {
   const post = siteData.getRecentPost();
+  const card = document.querySelector("[data-recent-update-card]");
+  if (!card) return;
   if (!post) {
-    document.querySelectorAll("[data-recent-update-card]").forEach((card) => {
-      card.removeAttribute("href");
-    });
-
-    document.querySelectorAll("[data-recent-update-title], [data-new-update-post-title]").forEach((node) => {
-      node.textContent = t("noPostYet");
-    });
-
-    document.querySelectorAll("[data-recent-update-date], [data-new-update-post-date]").forEach((node) => {
-      node.textContent = "/";
-    });
-
-    document.querySelectorAll("[data-new-update-post-summary]").forEach((node) => {
-      node.textContent = "/";
-    });
-
-    document.querySelectorAll("[data-new-update-post-tags]").forEach((node) => {
-      node.innerHTML = "";
-    });
-
+    card.removeAttribute("href");
+    card.querySelector("[data-recent-update-title]").textContent = t("noPostYet");
+    card.querySelector("[data-recent-update-date]").textContent = "";
     return;
   }
-
-  document.querySelectorAll("[data-recent-update-card]").forEach((card) => {
-    card.href = resolveThemeHref(post.href);
-  });
-
-  document.querySelectorAll("[data-recent-update-title]").forEach((node) => {
-    node.textContent = getLocalizedPostTitle(post);
-  });
-
-  document.querySelectorAll("[data-recent-update-date]").forEach((node) => {
-    node.textContent = post.publishedAt ? formatDisplayDate(post.publishedAt) : "Recent update";
-  });
-
-  document.querySelectorAll("[data-new-update-post-card]").forEach((card) => {
-    card.href = resolveThemeHref(post.href);
-  });
-
-  document.querySelectorAll("[data-new-update-post-title]").forEach((node) => {
-    node.textContent = getLocalizedPostTitle(post);
-  });
-
-  document.querySelectorAll("[data-new-update-post-date]").forEach((node) => {
-    node.textContent = post.publishedAt ? formatDisplayDate(post.publishedAt) : "/";
-    if (post.publishedAt) node.setAttribute("datetime", post.publishedAt);
-  });
-
-  document.querySelectorAll("[data-new-update-post-summary]").forEach((node) => {
-    node.textContent = getLocalizedPostSummary(post);
-  });
-
-  document.querySelectorAll("[data-new-update-post-tags]").forEach((node) => {
-    node.innerHTML = (post.tags || [])
-      .map((tag) => `<span>#${escapeSearchHtml(getLocalizedTagTitle(tag))}</span>`)
-      .join("");
-  });
+  card.href = localHref(post.href);
+  card.querySelector("[data-recent-update-title]").textContent = getLocalizedPostTitle(post);
+  card.querySelector("[data-recent-update-date]").textContent = formatDisplayDate(post.publishedAt);
 };
 
 renderTrendingTag();
@@ -1077,7 +943,7 @@ const renderCurrentVersion = () => {
   if (!version) return;
 
   document.querySelectorAll("[data-current-version-card]").forEach((card) => {
-    card.href = resolveThemeHref(version.href);
+    card.href = localHref(version.href);
   });
 
   document.querySelectorAll("[data-current-version]").forEach((node) => {
@@ -1087,32 +953,43 @@ const renderCurrentVersion = () => {
 
 renderCurrentVersion();
 
-const renderTimelineUpdates = () => {
-  const list = document.querySelector("[data-timeline-updates]");
+const renderLatest = () => {
+  const articles = document.querySelector("[data-recent-posts]");
+  const list = articles || document.querySelector("[data-timeline-updates]");
   if (!list) return;
 
   const posts = [...siteData.postTargets]
-    .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0))
-    .slice(0, 5);
+    .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
+    .slice(0, articles ? 3 : 5);
 
-  if (!posts.length) {
-    list.innerHTML = '<p class="timeline-empty">/</p>';
-    return;
-  }
-
-  list.innerHTML = posts
-    .map(
-      (post) => `
-        <a class="timeline-update-item" href="${resolveThemeHref(post.href)}">
-          <strong>${escapeSearchHtml(getLocalizedPostTitle(post))}</strong>
-          <time datetime="${post.publishedAt || ""}">${post.publishedAt ? formatDisplayDate(post.publishedAt) : "/"}</time>
-        </a>
-      `,
-    )
-    .join("");
+  list.innerHTML = posts.map((post) => {
+    const title = escapeSearchHtml(getLocalizedPostTitle(post));
+    const date = `<time datetime="${post.publishedAt}">${formatDisplayDate(post.publishedAt)}</time>`;
+    const href = localHref(post.href);
+    if (!articles) {
+      return `<a class="timeline-update-item" href="${href}"><strong>${title}</strong>${date}</a>`;
+    }
+    const tag = getLocalizedTagTitle(post.tags[0] || post.category);
+    const tool = siteData.pageLikeTargets[post.tool];
+    const shortcut = tool?.action ? `
+      <a class="entry-tool" href="${localHref(tool.href)}">
+        ${t(tool.action)}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>` : "";
+    return `
+      <article class="entry-row">
+        ${post.cover ? `<img src="${rootPrefix}${post.cover}" width="168" height="120" alt="" />` : ""}
+        <div>
+          <div class="entry-meta"><span>${escapeSearchHtml(tag)}</span>${date}</div>
+          <h3><a class="entry" href="${href}">${title}</a></h3>
+          <p>${escapeSearchHtml(getLocalizedPostSummary(post))}</p>
+          ${shortcut}
+        </div>
+      </article>`;
+  }).join("") || escapeSearchHtml(t("noPostYet"));
 };
 
-renderTimelineUpdates();
+renderLatest();
 
 const renderTimeline = () => {
   const track = document.querySelector("[data-timeline-track]");
@@ -1141,7 +1018,7 @@ const renderTimeline = () => {
     const dateLabel = formatDisplayDate(post.publishedAt);
 
     const tagName = post.inert ? "div" : "a";
-    const hrefAttribute = post.inert ? "" : ` href="${resolveThemeHref(post.href)}"`;
+    const hrefAttribute = post.inert ? "" : ` href="${localHref(post.href)}"`;
 
     track.insertAdjacentHTML(
       "beforeend",
@@ -1152,7 +1029,9 @@ const renderTimeline = () => {
             <span class="node-copy">
               <strong>${escapeSearchHtml(getLocalizedPostTitle(post))}</strong>
               <time datetime="${post.publishedAt}">${dateLabel}</time>
+              ${post.notes ? `<span>${escapeSearchHtml(getLocalizedVersionNotes(post)[0])}</span>` : ""}
             </span>
+            ${post.cover ? `<img src="${rootPrefix}${post.cover}" alt="" width="100" height="76" />` : ""}
           </span>
         </${tagName}>
       `,
@@ -1161,217 +1040,6 @@ const renderTimeline = () => {
 };
 
 renderTimeline();
-
-const renderCombinedChart = () => {
-  const chart = document.querySelector("[data-combined-chart]");
-  if (!chart) return;
-
-  const dateInput = document.querySelector("[data-chart-end-date]");
-  const startDate = new Date("2026-05-26T00:00:00+08:00");
-  const today = new Date();
-  const toDateInputValue = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  };
-  const parseLocalDate = (value) => {
-    if (!value) return null;
-    const date = new Date(`${value}T00:00:00+08:00`);
-    return Number.isNaN(date.getTime()) ? null : date;
-  };
-  const clampDate = (date) => {
-    if (!date || date < startDate) return new Date(startDate);
-    if (date > today) return new Date(today);
-    return date;
-  };
-
-  if (dateInput) {
-    dateInput.min = toDateInputValue(startDate);
-    dateInput.max = toDateInputValue(today);
-    if (!dateInput.value) dateInput.value = toDateInputValue(today);
-  }
-
-  if (!siteData.hasRemoteStats()) {
-    chart.innerHTML = `
-      <div class="chart-unavailable">
-        <strong>/</strong>
-        <span>${escapeSearchHtml(t("statsUnavailable"))}</span>
-      </div>
-    `;
-    return;
-  }
-
-  siteVisitState = siteData.getVisitState();
-  const history = siteVisitState.history || {};
-  const events = siteData.getLikeEvents();
-  const escapeSvgText = (value) =>
-    String(value ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  const escapeHtml = (value) =>
-    escapeSvgText(value)
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  const keyForDate = (date) =>
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Shanghai",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(date);
-
-  const endDate = clampDate(parseLocalDate(dateInput?.value) || today);
-  if (dateInput) dateInput.value = toDateInputValue(endDate);
-
-  const displayStartDate = new Date(endDate);
-  displayStartDate.setDate(endDate.getDate() - 9);
-  if (displayStartDate < startDate) displayStartDate.setTime(startDate.getTime());
-
-  const spanDays = Math.max(1, Math.floor((endDate.getTime() - displayStartDate.getTime()) / 86400000) + 1);
-  const days = [...Array(spanDays)].map((_, index) => {
-    const date = new Date(displayStartDate);
-    date.setDate(displayStartDate.getDate() + index);
-    const key = keyForDate(date);
-    return { key, label: formatDisplayDate(key), count: Number(history[key] || 0) };
-  });
-
-  const width = 1120;
-  const height = 500;
-  const pad = { top: 48, right: 44, bottom: 90, left: 58 };
-  const innerWidth = width - pad.left - pad.right;
-  const innerHeight = height - pad.top - pad.bottom;
-  const xForIndex = (index) => pad.left + (innerWidth / Math.max(1, days.length - 1)) * index;
-  const likesByDay = new Map(days.map((day) => [day.key, new Map()]));
-
-  events.forEach((event) => {
-    const date = new Date(event.time);
-    if (Number.isNaN(date.getTime())) return;
-
-    const key = keyForDate(date);
-    const dayLikes = likesByDay.get(key);
-    if (!dayLikes) return;
-
-    const postKey = event.key || event.title || "unknown";
-    const target = siteData.pageLikeTargets?.[postKey] || {};
-    const existing = dayLikes.get(postKey) || {
-      title: event.title || target.title || "Unknown post",
-      href: event.href || target.href || "",
-      count: 0,
-    };
-    existing.count += Number(event.count || 1);
-    dayLikes.set(postKey, existing);
-  });
-
-  days.forEach((day) => {
-    day.likes = [...(likesByDay.get(day.key)?.values() || [])].reduce((sum, entry) => sum + entry.count, 0);
-  });
-
-  const max = Math.max(1, ...days.flatMap((day) => [day.count, day.likes]));
-  const yForCount = (count) => pad.top + innerHeight - (count / max) * innerHeight;
-  const visitPoints = days.map((day, index) => `${xForIndex(index)},${yForCount(day.count)}`).join(" ");
-  const likePoints = days.map((day, index) => `${xForIndex(index)},${yForCount(day.likes)}`).join(" ");
-  const areaPoints = `${pad.left},${pad.top + innerHeight} ${visitPoints} ${pad.left + innerWidth},${pad.top + innerHeight}`;
-  const hasLikes = days.some((day) => day.likes > 0);
-  const tooltipOverlays = days
-    .map((day, index) => {
-      const entries = [...(likesByDay.get(day.key)?.values() || [])].sort((a, b) => b.count - a.count);
-      if (!entries.length) return "";
-
-      const x = xForIndex(index);
-      const y = yForCount(day.likes);
-      const left = (x / width) * 100;
-      const top = (y / height) * 100;
-
-      return `
-        <div class="chart-like-hotspot" style="left: ${left}%; top: ${top}%;" data-like-hotspot>
-          <button class="chart-like-hotspot-button" type="button" aria-label="${escapeHtml(day.label)} ${escapeHtml(t("statsLikesLegend"))}" aria-expanded="false">
-            ${siteData.formatCount(day.likes)}
-          </button>
-          <div class="chart-like-tooltip" role="tooltip">
-            <strong>${escapeHtml(day.label)} · ${siteData.formatCount(day.likes)} ${escapeHtml(t("statsLikesUnit"))}</strong>
-            <div class="chart-like-tooltip-list">
-              ${entries
-                .map((entry) => {
-                  const href = entry.href ? resolveThemeHref(entry.href) : "#";
-                  return `<a href="${escapeHtml(href)}"><span>${escapeHtml(entry.title)}</span><em>+${siteData.formatCount(entry.count)}</em></a>`;
-                })
-                .join("")}
-            </div>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  chart.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(t("statsVisitsTitle"))}">
-      <g class="chart-legend" aria-hidden="true">
-        <circle class="chart-visit-point" cx="${pad.left}" cy="18" r="5" />
-            <text class="chart-legend-label" x="${pad.left + 14}" y="22">${escapeSvgText(t("statsVisitsLegend"))}</text>
-        <circle class="chart-like-point" cx="${pad.left + 92}" cy="18" r="5" />
-        <text class="chart-legend-label" x="${pad.left + 106}" y="22">${escapeSvgText(t("statsLikesLegend"))}</text>
-      </g>
-      ${[0, 0.25, 0.5, 0.75, 1]
-        .map((tick) => {
-          const y = pad.top + innerHeight * tick;
-          return `<line class="chart-grid-line" x1="${pad.left}" y1="${y}" x2="${pad.left + innerWidth}" y2="${y}" />`;
-        })
-        .join("")}
-      <polygon class="chart-visit-area" points="${areaPoints}" />
-      <polyline class="chart-visit-line" points="${visitPoints}" />
-      <polyline class="chart-like-line" points="${likePoints}" />
-      ${days
-        .map((day, index) => {
-          const x = xForIndex(index);
-          const visitY = yForCount(day.count);
-          const likeY = yForCount(day.likes);
-          return `
-            <circle class="chart-visit-point" cx="${x}" cy="${visitY}" r="5" />
-            <circle class="chart-like-point" cx="${x}" cy="${likeY}" r="5" />
-            <text class="chart-visit-value" x="${x}" y="${Math.max(pad.top + 18, visitY - 14)}" text-anchor="middle">${siteData.formatCount(day.count)}</text>
-            <text class="chart-like-value" x="${x}" y="${Math.max(pad.top + 34, likeY - 14)}" text-anchor="middle">${siteData.formatCount(day.likes)}</text>
-            <text class="chart-axis-label" x="${x}" y="${height - 24}" text-anchor="middle">${day.label}</text>
-            <text class="chart-axis-sub-label" x="${x}" y="${height - 8}" text-anchor="middle">${siteData.formatCount(day.count)} ${escapeSvgText(t("statsViewsUnit"))} · ${siteData.formatCount(day.likes)} ${escapeSvgText(t("statsLikesUnit"))}</text>
-          `;
-        })
-        .join("")}
-      ${
-        hasLikes
-          ? ""
-          : `<text class="chart-empty-label" x="${pad.left}" y="${pad.top + 34}">${escapeSvgText(t("statsNoLikesRange"))}</text>`
-      }
-    </svg>
-    ${tooltipOverlays}
-  `;
-
-  chart.querySelectorAll("[data-like-hotspot]").forEach((hotspot) => {
-    const button = hotspot.querySelector("button");
-    button?.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const isOpen = hotspot.classList.toggle("is-open");
-      button.setAttribute("aria-expanded", String(isOpen));
-      chart.querySelectorAll("[data-like-hotspot].is-open").forEach((other) => {
-        if (other === hotspot) return;
-        other.classList.remove("is-open");
-        other.querySelector("button")?.setAttribute("aria-expanded", "false");
-      });
-    });
-  });
-};
-
-renderCombinedChart();
-
-document.querySelector("[data-chart-end-date]")?.addEventListener("change", renderCombinedChart);
-
-document.addEventListener("click", (event) => {
-  if (event.target.closest?.("[data-like-hotspot]")) return;
-  document.querySelectorAll("[data-like-hotspot].is-open").forEach((hotspot) => {
-    hotspot.classList.remove("is-open");
-    hotspot.querySelector("button")?.setAttribute("aria-expanded", "false");
-  });
-});
 
 const updateSiteDays = () => {
   if (!siteDays) return;
@@ -1390,7 +1058,6 @@ const refreshRemoteStats = (stats) => {
   renderLikeButtons();
   renderTopLiked();
   renderTrendingTag();
-  renderCombinedChart();
 };
 
 const syncRemoteStats = async () => {

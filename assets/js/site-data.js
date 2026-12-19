@@ -8,6 +8,8 @@ window.AkviusData = (() => {
           {
             key: "post-chaghatay-dictionary",
             title: "Chaghatay Dictionary",
+            cover: "assets/img/manuscript.webp",
+            tool: "tool-chaghatay-dictionary",
             href: "categories/languages/chaghatay/posts/chaghatay-dictionary.html",
             category: "Languages",
             publishedAt: "2026-06-06",
@@ -21,6 +23,8 @@ window.AkviusData = (() => {
           {
             key: "post-uyghur-vocabulary-trainer",
             title: "Uyghur Vocabulary Trainer",
+            cover: "assets/img/kashgar.webp",
+            tool: "tool-uyghur-vocabulary-trainer",
             href: "categories/languages/uyghur/posts/uyghur-vocabulary-trainer.html",
             category: "Languages",
             publishedAt: "2026-06-17",
@@ -43,6 +47,7 @@ window.AkviusData = (() => {
         apps: [
           {
             key: "tool-chaghatay-dictionary",
+            action: "openDictionary",
             title: "Chaghatay Dictionary Tool",
             href: "categories/tools/apps/chaghatay-dictionary/index.html",
             description: "Working Chaghatay Dictionary app for looking up words.",
@@ -51,6 +56,7 @@ window.AkviusData = (() => {
           },
           {
             key: "tool-uyghur-vocabulary-trainer",
+            action: "openTrainer",
             title: "Uyghur Vocabulary Trainer",
             href: "categories/tools/apps/uyghur-vocabulary-trainer/index.html",
             description: "Flashcards and quizzes for Uyghur words.",
@@ -236,6 +242,8 @@ window.AkviusData = (() => {
           key: post.key,
           title: post.title,
           href: post.href,
+          cover: post.cover,
+          tool: post.tool,
           category: post.category,
           publishedAt: post.publishedAt,
           summary: postSummaries[post.key] || "",
@@ -251,6 +259,7 @@ window.AkviusData = (() => {
         app.key,
         {
           key: app.key,
+          action: app.action,
           title: app.title,
           href: app.href,
           baseCount: app.baseLikes,
@@ -263,10 +272,10 @@ window.AkviusData = (() => {
   const postTargets = Object.values(pageLikeTargets).filter((target) => target.kind === "post");
 
   const formatCount = (count) => {
-    if (count === null || count === undefined || count === "/") return "/";
+    if (count === null || count === undefined || count === "/") return "\u2013";
 
     const value = Number(count);
-    if (!Number.isFinite(value)) return "/";
+    if (!Number.isFinite(value)) return "\u2013";
 
     if (value >= 1000000) {
       const compact = value / 1000000;

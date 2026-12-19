@@ -1,7 +1,7 @@
 window.AkviusStats = (() => {
   const apiBase = window.AkviusConfig?.statsApiBase || "";
 
-  const isEnabled = () => Boolean(apiBase);
+  const isEnabled = () => Boolean(apiBase) && location.protocol !== "file:";
 
   const request = async (path, options = {}) => {
     if (!isEnabled()) return null;

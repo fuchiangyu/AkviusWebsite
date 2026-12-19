@@ -10,7 +10,7 @@
   <body data-page="categories">
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
-        <button class="brand" type="button" aria-label="Open navigation" aria-expanded="false"><span class="brand-mark"><img src="../../../assets/img/avatar.png" alt="" /></span><span>Akvius</span></button>
+        <a class="brand" href="../../../index.html"><img width="40" height="40" src="../../../assets/img/avatar.webp" alt="" />Akvius</a>
         <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -21,8 +21,8 @@
           <a href="../../../timeline/index.html" data-page="timeline">Timeline</a>
         </div>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-          <span class="theme-toggle-sun">&#9728;</span>
-          <span class="theme-toggle-moon">&#9790;</span>
+          <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+          <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg>
         </button>
       </nav>
     </header>
@@ -40,11 +40,10 @@
         <div class="article-list article-card-list" aria-label="Playlist articles">
           <section class="article-group">
             <div class="article-card-grid">
-              <a class="article-card article-card-empty" href="#" aria-label="No articles yet">
-                <strong data-text-key="emptyNone">None</strong>
-                <span data-text-key="emptyFutureArticles">Placeholder for future articles.</span>
-                <time datetime="" data-text-key="comingSoon">Coming soon</time>
-              </a>
+              <div class="article-card article-card-empty">
+                <strong data-text-key="noPostYet">No post yet</strong>
+                <a href="../../../categories/index.html" data-text-key="navAllCategories">All categories</a>
+              </div>
             </div>
           </section>
         </div>

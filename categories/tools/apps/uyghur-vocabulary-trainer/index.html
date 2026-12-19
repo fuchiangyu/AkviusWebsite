@@ -6,21 +6,12 @@
     <title>Uyghur Vocabulary Trainer | Akvius</title>
     <meta name="description" content="Flashcards and quizzes for Uyghur words." />
     <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../../../assets/css/tools.css" />
   </head>
-  <body data-page="categories">
-    <script>
-      window.addEventListener("message", (event) => {
-        if (event.data?.type !== "uyghur-vocabulary-trainer:resize") return;
-        const frame = document.querySelector(".vocab-frame-panel iframe");
-        const contentHeight = Number(event.data.height);
-        if (!frame || !Number.isFinite(contentHeight)) return;
-        const height = Math.max(320, Math.min(contentHeight + 2, 900));
-        frame.style.height = `${height}px`;
-      });
-    </script>
+  <body data-page="tools">
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
-        <button class="brand" type="button" aria-label="Open navigation" aria-expanded="false"><span class="brand-mark"><img src="../../../../assets/img/avatar.png" alt="" /></span><span>Akvius</span></button>
+        <a class="brand" href="../../../../index.html"><img width="40" height="40" src="../../../../assets/img/avatar.webp" alt="" />Akvius</a>
         <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -31,56 +22,128 @@
           <a href="../../../../timeline/index.html" data-page="timeline">Timeline</a>
         </div>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-          <span class="theme-toggle-sun">&#9728;</span>
-          <span class="theme-toggle-moon">&#9790;</span>
+          <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+          <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg>
         </button>
       </nav>
     </header>
-    <main class="page-main">
-      <article class="section page-section dictionary-tool-page">
-        <div class="section-heading dictionary-tool-heading">
-          <nav class="page-trail" aria-label="Breadcrumb" data-tool-trail>
-            <a class="trail-home" href="../../../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8" /><path d="M5.5 10v10h13V10" /><path d="M9.5 20v-6h5v6" /></svg></a>
-            <a href="../../../index.html" data-text-key="navCategories">Categories</a>
-            <a href="../../index.html" data-text-key="navTools">Tools</a>
-            <span data-text-key="postUyghurVocabTitle">Uyghur Vocabulary Trainer</span>
-          </nav>
-        </div>
-        <div class="dictionary-frame-panel vocab-frame-panel">
-          <iframe
-            title="Uyghur Vocabulary Trainer"
-            src="app/index.html?v=20260624i"
-            loading="eager"
-            scrolling="auto"
-          ></iframe>
-        </div>
-        <div class="tool-page-actions">
-          <button class="like-button" type="button" data-like-key="tool-uyghur-vocabulary-trainer" data-like-count="0" aria-pressed="false">
+    <main class="section tool-page">
+      <header class="tool-heading">
+        <nav class="page-trail" aria-label="Breadcrumb" data-tool-trail>
+          <a class="trail-home" href="../../../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8" /><path d="M5.5 10v10h13V10" /><path d="M9.5 20v-6h5v6" /></svg></a>
+          <a href="../../../index.html" data-text-key="navCategories">Categories</a>
+          <a href="../../index.html" data-text-key="navTools">Tools</a>
+        </nav>
+        <div class="tool-title">
+          <h1 id="tool-title" data-text-key="postUyghurVocabTitle">Uyghur Vocabulary Trainer</h1>
+          <button class="like-button" type="button" data-like-key="tool-uyghur-vocabulary-trainer">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 20s-7-4.4-9.2-8.2C.8 8.3 2.7 4.5 6.5 4.5c2 0 3.5 1 4.4 2.4.9-1.4 2.4-2.4 4.4-2.4 3.8 0 5.7 3.8 3.7 7.3C19 15.6 12 20 12 20Z" />
             </svg>
-            <span data-like-value>0</span>
+            <span data-like-value>&ndash;</span>
           </button>
         </div>
-      </article>
+      </header>
+      <div class="trainer">
+        <aside class="study-settings">
+          <label class="setting" id="bank-field" hidden>
+            <span data-text-key="wordBank">Word bank</span>
+            <select id="bank-select"></select>
+          </label>
+          <label class="setting">
+            <span data-text-key="wordLevel">Word level</span>
+            <select id="level-select"></select>
+          </label>
+          <label class="tool-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+            <input id="search" type="search" placeholder="Search words" autocomplete="off" spellcheck="false" dir="auto" />
+          </label>
+          <div class="study-options">
+            <label><input id="only-due" type="checkbox" /><span data-text-key="reviewOnly">Hide known words</span></label>
+            <label><input id="shuffle" type="checkbox" checked /><span data-text-key="shuffle">Shuffle</span></label>
+          </div>
+          <details class="progress" open>
+            <summary data-text-key="progressLabel">Progress</summary>
+            <p id="bank-name"></p>
+            <div class="progress-bar" aria-hidden="true"><span id="known-bar"></span><span id="learning-bar"></span></div>
+            <dl>
+              <div><dt data-text-key="known">Known</dt><dd id="known-count"></dd></div>
+              <div><dt data-text-key="learning">Learning</dt><dd id="learning-count"></dd></div>
+              <div><dt data-text-key="newWord">New</dt><dd id="new-count"></dd></div>
+            </dl>
+            <p id="local-progress" data-text-key="localProgress">Saved on this device</p>
+            <button id="clear-progress" type="button" data-text-key="clearProgress">Clear progress</button>
+          </details>
+        </aside>
+
+        <section class="study-area" aria-labelledby="tool-title">
+          <div class="study-head">
+            <div class="tool-tabs" id="mode-tabs">
+              <button type="button" data-mode="flashcard" data-text-key="cards">Cards</button>
+              <button type="button" data-mode="quiz" data-text-key="quiz">Quiz</button>
+              <button type="button" data-mode="list" data-text-key="wordList">Word list</button>
+            </div>
+            <button type="button" class="script-switch" id="latin-toggle" aria-pressed="false">
+              <span lang="ug" dir="rtl">ئۇ</span> / <span>Latin</span>
+            </button>
+          </div>
+          <p class="tool-message" id="storage-message" hidden data-text-key="unsaved">Progress cannot be saved on this device.</p>
+          <p class="tool-message" id="no-words" hidden role="status" data-text-key="noWords">No matching words.</p>
+
+          <div data-view="flashcard" hidden>
+            <article class="word-card" id="word-card">
+              <div class="card-meta"><span id="card-level"></span><span id="card-pos" lang="zh"></span></div>
+              <div class="word-face" aria-live="polite">
+                <h2 id="card-ug"></h2>
+                <p id="card-valency"></p>
+              </div>
+              <div class="translation">
+                <button type="button" id="reveal" data-text-key="revealMeaning">Show meaning</button>
+                <p id="card-zh" lang="zh" dir="ltr" hidden></p>
+              </div>
+              <div class="review-actions">
+                <button type="button" data-review="again" data-text-key="again">Again</button>
+                <button type="button" data-review="hard" data-text-key="unsure">Unsure</button>
+                <button type="button" data-review="known" data-text-key="known">Known</button>
+              </div>
+            </article>
+            <div class="tool-pager">
+              <button id="prev-card" type="button" data-text-key="prev">Previous</button>
+              <span id="card-position" dir="ltr"></span>
+              <button id="next-card" type="button" data-text-key="next">Next</button>
+            </div>
+          </div>
+
+          <div data-view="quiz" hidden>
+            <div class="quiz-sheet">
+              <div class="word-face">
+                <h2 id="quiz-word"></h2>
+                <p id="quiz-meta"></p>
+              </div>
+              <div id="choices" lang="zh" dir="ltr"></div>
+              <div class="quiz-actions">
+                <span id="quiz-result" role="status"></span>
+                <button id="next-quiz" type="button" data-text-key="nextQuestion">Next question</button>
+              </div>
+            </div>
+          </div>
+
+          <div data-view="list" hidden>
+            <table class="word-table">
+              <thead><tr>
+                <th data-text-key="navUyghur">Uyghur</th>
+                <th data-text-key="meaningLabel">Meaning</th>
+                <th data-text-key="wordLevel">Word level</th>
+                <th data-text-key="statusLabel">Status</th>
+              </tr></thead>
+              <tbody id="word-table"></tbody>
+            </table>
+            <nav class="tool-pager" id="pagination"></nav>
+          </div>
+        </section>
+      </div>
     </main>
     <footer class="site-footer"><p>&copy; 2026 Akvius. Stay curious. Keep passions.</p></footer>
-    <script>
-      const source = new URLSearchParams(window.location.search).get("source");
-      const toolTrail = document.querySelector("[data-tool-trail]");
-
-      if (source === "uyghur-post" && toolTrail) {
-        toolTrail.innerHTML = `
-          <a class="trail-home" href="../../../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8" /><path d="M5.5 10v10h13V10" /><path d="M9.5 20v-6h5v6" /></svg></a>
-          <a href="../../../index.html" data-text-key="navCategories">Categories</a>
-          <a href="../../../languages/index.html" data-text-key="navLanguages">Languages</a>
-          <a href="../../../languages/uyghur/index.html" data-text-key="navUyghur">Uyghur</a>
-          <a href="../../../languages/uyghur/posts/uyghur-vocabulary-trainer.html" data-post-title="post-uyghur-vocabulary-trainer">Uyghur Vocabulary Trainer</a>
-          <span data-text-key="navTools">Tool</span>
-        `;
-      }
-
-    </script>
     <script src="../../../../assets/js/site-data.js"></script>
     <script src="../../../../assets/js/site-config.js"></script>
     <script src="../../../../assets/js/site-stats.js"></script>
@@ -89,6 +152,10 @@
     <script src="../../../../assets/js/translations/ug-transliteration.js"></script>
     <script src="../../../../assets/js/translations/common.js"></script>
     <script src="../../../../assets/js/translations/posts/chaghatay-dictionary.js"></script>
+    <script src="../../../../assets/js/translations/tools.js"></script>
     <script src="../../../../assets/js/script.js"></script>
+    <script src="../toolkit.js"></script>
+    <script src="app/data/wordbanks.js"></script>
+    <script src="app/vocab.js"></script>
   </body>
 </html>

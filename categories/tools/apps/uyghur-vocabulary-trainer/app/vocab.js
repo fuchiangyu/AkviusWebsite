@@ -1,726 +1,491 @@
-const bankSelect = document.querySelector("#bank-select");
-const levelSelect = document.querySelector("#level-select");
-const launchScreen = document.querySelector("#launch-screen");
-const appShell = document.querySelector("#app-shell");
-const launchBankSelect = document.querySelector("#launch-bank-select");
-const launchLevelSelect = document.querySelector("#launch-level-select");
-const launchSearchInput = document.querySelector("#launch-search");
-const launchModes = document.querySelector(".launch-modes");
-const changeSetup = document.querySelector("#change-setup");
-const launchTotalCount = document.querySelector("#launch-total-count");
-const launchKnownCount = document.querySelector("#launch-known-count");
-const launchLearningCount = document.querySelector("#launch-learning-count");
-const launchProgressRate = document.querySelector("#launch-progress-rate");
-const bankDescription = document.querySelector("#bank-description");
-const activeTitle = document.querySelector("#active-title");
-const totalCount = document.querySelector("#total-count");
-const knownCount = document.querySelector("#known-count");
-const fuzzyCount = document.querySelector("#fuzzy-count");
-const progressRate = document.querySelector("#progress-rate");
-const onlyDueInput = document.querySelector("#only-due");
-const shuffleInput = document.querySelector("#shuffle");
-const latinToggle = document.querySelector("#latin-toggle");
-const searchInput = document.querySelector("#search");
-const modeTabs = document.querySelector("#mode-tabs");
-const views = document.querySelectorAll(".mode-view");
+(async () => {
+  "use strict";
 
-const cardLevel = document.querySelector("#card-level");
-const cardPos = document.querySelector("#card-pos");
-const cardUg = document.querySelector("#card-ug");
-const wordCard = document.querySelector("#word-card");
-const cardZh = document.querySelector("#card-zh");
-const cardValency = document.querySelector("#card-valency");
-const cardMeaning = document.querySelector("#card-meaning");
-const revealButton = document.querySelector("#reveal");
-const cardPosition = document.querySelector("#card-position");
-const prevCard = document.querySelector("#prev-card");
-const nextCard = document.querySelector("#next-card");
-const resetSession = document.querySelector("#reset-session");
-const clearProgress = document.querySelector("#clear-progress");
-const tableBody = document.querySelector("#word-table");
-const reviewActions = document.querySelector(".review-actions");
-const memoryDonut = document.querySelector("#memory-donut");
-const memoryLegend = document.querySelector("#memory-legend");
-const levelChart = document.querySelector("#level-chart");
+  const $ = id => document.getElementById(id);
+  const bankSelect = $("bank-select");
+  const levelSelect = $("level-select");
+  const search = toolKit.searchField("search", "wordHint");
+  const onlyDue = $("only-due");
+  const shuffleOrder = $("shuffle");
+  const latinToggle = $("latin-toggle");
+  const card = $("word-card");
+  const options = $("choices");
+  const views = document.querySelectorAll("[data-view]");
+  const tabs = document.querySelectorAll("#mode-tabs button");
+  const pageSize = 25;
+  const storageKey = "uyghur-vocab-progress-v1";
+  const latinKey = "uyghur-vocab-latin-display";
 
-const quizWord = document.querySelector("#quiz-word");
-const quizMeta = document.querySelector("#quiz-meta");
-const choices = document.querySelector("#choices");
-const quizResult = document.querySelector("#quiz-result");
-const nextQuiz = document.querySelector("#next-quiz");
+  let progress = {};
+  let latinDisplay = false;
+  let mode = "flashcard";
+  let bank;
+  let selection = [];
+  let session = [];
+  let index = 0;
+  let listPage = 1;
+  let answered = false;
+  let reviewLocked = false;
+  let storageReady = true;
 
-let payload = null;
-let currentBank = null;
-let selectedLevels = new Set();
-let filteredWords = [];
-let sessionWords = [];
-let cardIndex = 0;
-let quizCurrent = null;
-let mode = "flashcard";
-let latinDisplay = localStorage.getItem("uyghur-vocab-latin-display") === "1";
-let reviewClickLocked = false;
-let quizAnswered = false;
-let dragStart = null;
-let dragCurrent = null;
-let dragPointerId = null;
-let dragAxis = null;
-
-const storageKey = "uyghur-vocab-progress-v1";
-const progress = JSON.parse(localStorage.getItem(storageKey) || "{}");
-const levelRank = { "①": 1, "②": 2, "③": 3, "未分级": 9 };
-const memoryLabels = { known: "Known", fuzzy: "Learning", new: "New" };
-const bankDisplay = {
-  tq5000: {
-    name: "Uyghur Common 5000 Words",
-    description: "Grouped by original levels ①②③, with Chinese meanings, parts of speech, Uyghur entries, and valency notes.",
-  },
-};
-
-function reportEmbedHeight() {
-  if (window.parent === window) return;
-  window.requestAnimationFrame(() => {
-    const activeSurface = launchScreen.hidden ? appShell : launchScreen;
-    const height = Math.ceil(activeSurface.getBoundingClientRect().height);
-    window.parent.postMessage({ type: "uyghur-vocabulary-trainer:resize", height }, "*");
-  });
-}
-
-function saveProgress() {
-  localStorage.setItem(storageKey, JSON.stringify(progress));
-}
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => {
-    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-    return entities[char];
-  });
-}
-
-function getWordProgress(id) {
-  return progress[id] || { score: 0, reviews: 0 };
-}
-
-function memoryState(word) {
-  const score = getWordProgress(word.id).score;
-  if (score >= 4) return "known";
-  if (score > 0) return "fuzzy";
-  return "new";
-}
-
-function setWordProgress(id, delta) {
-  const item = getWordProgress(id);
-  item.score = Math.max(0, Math.min(5, item.score + delta));
-  item.reviews += 1;
-  item.updatedAt = new Date().toISOString();
-  progress[id] = item;
-  saveProgress();
-}
-
-function reviewActiveWord(review) {
-  const word = activeWord();
-  if (!word || reviewClickLocked) return;
-  reviewClickLocked = true;
-  const delta = { again: -1, hard: 1, known: 2 }[review];
-  setWordProgress(word.id, delta);
-  cardIndex = Math.min(sessionWords.length - 1, cardIndex + 1);
-  updateStats();
-  renderCard();
-  window.setTimeout(() => {
-    reviewClickLocked = false;
-  }, 220);
-}
-
-function shuffle(items) {
-  const copy = [...items];
-  for (let index = copy.length - 1; index > 0; index -= 1) {
-    const other = Math.floor(Math.random() * (index + 1));
-    [copy[index], copy[other]] = [copy[other], copy[index]];
+  try {
+    latinDisplay = localStorage.getItem(latinKey) === "1";
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw new Error("Invalid progress");
+    progress = saved;
+  } catch {
+    // A failed read must not overwrite an existing study record.
+    storageReady = false;
+    $("storage-message").hidden = false;
+    $("local-progress").hidden = true;
+    $("clear-progress").disabled = true;
   }
-  return copy;
-}
 
-function normalize(text) {
-  return String(text || "").toLowerCase().trim();
-}
-
-function displayBankName(bank) {
-  return bankDisplay[bank.id]?.name || bank.name;
-}
-
-function displayBankDescription(bank) {
-  return bankDisplay[bank.id]?.description || bank.description;
-}
-
-function isVerb(word) {
-  return word?.pos === "动";
-}
-
-function arabicUyghurWithVerbMarker(word) {
-  const text = String(word?.ug || "").trim();
-  if (!text || !isVerb(word) || text.endsWith("ـ")) return text;
-  return `${text}ـ`;
-}
-
-const latinMap = {
-  "ا": "a",
-  "ە": "e",
-  "ې": "é",
-  "ى": "i",
-  "ي": "y",
-  "ۇ": "u",
-  "ۈ": "ü",
-  "و": "o",
-  "ۆ": "ö",
-  "ۋ": "w",
-  "ب": "b",
-  "پ": "p",
-  "ت": "t",
-  "ج": "j",
-  "چ": "ch",
-  "خ": "x",
-  "د": "d",
-  "ر": "r",
-  "ز": "z",
-  "ژ": "zh",
-  "س": "s",
-  "ش": "sh",
-  "غ": "gh",
-  "ف": "f",
-  "ق": "q",
-  "ك": "k",
-  "گ": "g",
-  "ڭ": "ng",
-  "ل": "l",
-  "م": "m",
-  "ن": "n",
-  "ھ": "h",
-};
-
-function toLatinUyghur(text) {
-  let hasLettersInToken = false;
-  let result = "";
-  for (const char of String(text || "")) {
-    if (char === "ئ") {
-      result += hasLettersInToken ? "'" : "";
-      continue;
-    }
-    if (char === "ـ") {
-      result += "-";
-      continue;
-    }
-    if (latinMap[char]) {
-      result += latinMap[char];
-      hasLettersInToken = true;
-      continue;
-    }
-    result += char;
-    if (/[\s,，،؛;:.!?؟()[\]{}"“”'‘’]/.test(char)) hasLettersInToken = false;
-  }
-  return result;
-}
-
-function displayUyghur(word) {
-  const marked = arabicUyghurWithVerbMarker(word);
-  return latinDisplay ? toLatinUyghur(marked) : marked;
-}
-
-function displayValency(word) {
-  const value = String(word?.valency || "").trim();
-  return latinDisplay ? toLatinUyghur(value) : value;
-}
-
-function syncLatinToggle() {
-  if (!latinToggle) return;
-  latinToggle.classList.toggle("active", latinDisplay);
-  latinToggle.classList.toggle("traditional-icon", latinDisplay);
-  latinToggle.setAttribute("aria-pressed", String(latinDisplay));
-  latinToggle.setAttribute("aria-label", latinDisplay ? "Switch to traditional Uyghur" : "Switch to Latin Uyghur");
-  latinToggle.textContent = latinDisplay ? "ئۇ" : "UL";
-  latinToggle.title = latinDisplay ? "Traditional Uyghur" : "Latin Uyghur";
-}
-
-function normalizePayload(rawPayload) {
-  const normalized = {
-    ...rawPayload,
-    banks: (rawPayload?.banks || []).map((bank) => {
-      if (!Array.isArray(bank.rows) || !Array.isArray(bank.columns)) return bank;
-      const words = bank.rows.map((row, rowIndex) => {
-        const word = {};
-        bank.columns.forEach((column, columnIndex) => {
-          word[column] = row[columnIndex] ?? "";
-        });
-        if (!word.id) word.id = `${bank.id}-${rowIndex + 1}`;
-        return word;
-      });
-      const levels =
-        bank.levels ||
-        words.reduce((summary, word) => {
-          const level = word.level || "未分级";
-          summary[level] = (summary[level] || 0) + 1;
-          return summary;
-        }, {});
-      return { ...bank, levels, words };
-    }),
-  };
-  return normalized;
-}
-
-function selectedBank() {
-  return payload.banks.find((bank) => bank.id === bankSelect.value) || payload.banks[0];
-}
-
-function renderBankOptions() {
-  const options = payload.banks
-    .map((bank) => `<option value="${escapeHtml(bank.id)}">${escapeHtml(displayBankName(bank))}</option>`)
-    .join("");
-  bankSelect.innerHTML = options;
-  launchBankSelect.innerHTML = options;
-  currentBank = selectedBank();
-}
-
-function renderLevelOptions() {
-  const ordered = Object.keys(currentBank.levels).sort((a, b) => {
-    return (levelRank[a] || 5) - (levelRank[b] || 5);
-  });
-  const selectable = ordered.filter((level) => level !== "未分级");
-  const levelOptions = [
-    `<option value="all">All levels (${selectable.reduce((sum, level) => sum + currentBank.levels[level], 0)})</option>`,
-    ...selectable.map((level) => `<option value="${escapeHtml(level)}">${escapeHtml(level)} (${currentBank.levels[level]})</option>`),
-  ].join("");
-  levelSelect.innerHTML = levelOptions;
-  launchLevelSelect.innerHTML = levelOptions;
-  selectedLevels = new Set(selectable);
-}
-
-function syncLevelSelection(value) {
-  const selectable = Object.keys(currentBank.levels).filter((level) => level !== "未分级");
-  selectedLevels = value === "all" ? new Set(selectable) : new Set([value]);
-  levelSelect.value = value;
-  launchLevelSelect.value = value;
-}
-
-function setMode(nextMode) {
-  mode = nextMode;
-  modeTabs.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item.dataset.mode === mode));
-  renderMode();
-}
-
-function startStudy(nextMode) {
-  syncLevelSelection(launchLevelSelect.value);
-  applyFilters();
-  appShell.hidden = false;
-  launchScreen.hidden = true;
-  setMode(nextMode);
-  window.scrollTo(0, 0);
-}
-
-function showSetup() {
-  launchBankSelect.value = bankSelect.value;
-  launchLevelSelect.value = levelSelect.value;
-  launchSearchInput.value = searchInput.value;
-  appShell.hidden = true;
-  launchScreen.hidden = false;
-  window.scrollTo(0, 0);
-  reportEmbedHeight();
-}
-
-function applyFilters() {
-  const query = normalize(searchInput.value);
-  filteredWords = currentBank.words.filter((word) => {
-    if (!selectedLevels.has(word.level)) return false;
-    if (onlyDueInput.checked && getWordProgress(word.id).score >= 4) return false;
-    if (!query) return true;
-    return [word.zh, word.ug, toLatinUyghur(word.ug), word.pos, word.valency, toLatinUyghur(word.valency), word.level].some((value) =>
-      normalize(value).includes(query)
-    );
-  });
-  sessionWords = shuffleInput.checked ? shuffle(filteredWords) : [...filteredWords];
-  cardIndex = Math.min(cardIndex, Math.max(0, sessionWords.length - 1));
-  updateStats();
-  renderMode();
-}
-
-function updateStats() {
-  const known = currentBank.words.filter((word) => getWordProgress(word.id).score >= 4).length;
-  const filteredSummary = summarizeWords(filteredWords);
-  totalCount.textContent = filteredWords.length;
-  knownCount.textContent = filteredSummary.known;
-  fuzzyCount.textContent = filteredSummary.fuzzy;
-  progressRate.textContent = `${Math.round((known / currentBank.words.length) * 100)}%`;
-  launchTotalCount.textContent = filteredWords.length;
-  launchKnownCount.textContent = filteredSummary.known;
-  launchLearningCount.textContent = filteredSummary.fuzzy;
-  launchProgressRate.textContent = progressRate.textContent;
-  const levels = [...selectedLevels].join(" ");
-  const bankName = displayBankName(currentBank);
-  activeTitle.textContent = levels ? `${bankName} · ${levels}` : bankName;
-  bankDescription.textContent = displayBankDescription(currentBank);
-  renderMemoryCharts(filteredSummary, summarizeByLevel(filteredWords));
-}
-
-function summarizeWords(words) {
-  const summary = { total: words.length, new: 0, fuzzy: 0, known: 0 };
-  for (const word of words) {
-    summary[memoryState(word)] += 1;
-  }
-  return summary;
-}
-
-function summarizeByLevel(words) {
-  const levels = {};
-  for (const word of words) {
-    if (!levels[word.level]) levels[word.level] = { total: 0, new: 0, fuzzy: 0, known: 0 };
-    levels[word.level].total += 1;
-    levels[word.level][memoryState(word)] += 1;
-  }
-  return levels;
-}
-
-function percent(value, total) {
-  return total ? Math.round((value / total) * 100) : 0;
-}
-
-function renderMemoryCharts(summary, levels) {
-  const knownPct = percent(summary.known, summary.total);
-  const fuzzyPct = percent(summary.fuzzy, summary.total);
-  const newPct = Math.max(0, 100 - knownPct - fuzzyPct);
-  const knownDeg = (summary.known / Math.max(1, summary.total)) * 360;
-  const fuzzyDeg = (summary.fuzzy / Math.max(1, summary.total)) * 360;
-  memoryDonut.style.background = [
-    `conic-gradient(`,
-    `var(--green) 0deg ${knownDeg}deg,`,
-    `var(--gold) ${knownDeg}deg ${knownDeg + fuzzyDeg}deg,`,
-    `#dfe6df ${knownDeg + fuzzyDeg}deg 360deg`,
-    `)`,
-  ].join("");
-  memoryDonut.dataset.center = `${knownPct}%`;
-  memoryLegend.innerHTML = [
-    ["known", "Known", summary.known, knownPct],
-    ["fuzzy", "Learning", summary.fuzzy, fuzzyPct],
-    ["new", "New / Again", summary.new, newPct],
-  ]
-    .map(
-      ([key, label, count, pct]) => `
-        <div class="legend-row">
-          <span class="legend-dot dot-${key}"></span>
-          <span>${label}<small> ${pct}%</small></span>
-          <strong>${count}</strong>
-        </div>
-      `
-    )
-    .join("");
-
-  const order = Object.keys(levels).sort((a, b) => {
-    return (levelRank[a] || 5) - (levelRank[b] || 5);
-  });
-  levelChart.innerHTML = order
-    .map((level) => {
-      const item = levels[level];
-      const knownWidth = percent(item.known, item.total);
-      const fuzzyWidth = percent(item.fuzzy, item.total);
-      const newWidth = Math.max(0, 100 - knownWidth - fuzzyWidth);
-      return `
-        <div class="level-bar-row">
-          <span class="level-name">${escapeHtml(level)}</span>
-          <div class="stacked-bar" title="Known ${item.known}, learning ${item.fuzzy}, new/again ${item.new}">
-            <span class="bar-segment bar-known" style="width:${knownWidth}%"></span>
-            <span class="bar-segment bar-fuzzy" style="width:${fuzzyWidth}%"></span>
-            <span class="bar-segment bar-new" style="width:${newWidth}%"></span>
-          </div>
-          <span class="level-total">${item.known}/${item.total}</span>
-        </div>
-      `;
-    })
-    .join("");
-}
-
-function activeWord() {
-  return sessionWords[cardIndex] || null;
-}
-
-function renderCard() {
-  resetCardDrag();
-  const word = activeWord();
-  if (!word) {
-    cardLevel.textContent = "";
-    cardPos.textContent = "";
-    cardUg.textContent = "No words";
-    cardZh.textContent = "";
-    cardValency.textContent = "";
-    cardValency.hidden = true;
-    cardMeaning.hidden = true;
-    cardPosition.textContent = "0 / 0";
-    return;
-  }
-  cardLevel.textContent = word.level;
-  cardPos.textContent = word.pos;
-  cardUg.textContent = displayUyghur(word);
-  cardUg.classList.toggle("latin-text", latinDisplay);
-  cardZh.textContent = word.zh;
-  cardValency.textContent = displayValency(word);
-  cardValency.hidden = !cardValency.textContent;
-  cardValency.classList.toggle("latin-text", latinDisplay);
-  cardMeaning.hidden = true;
-  cardPosition.textContent = `${cardIndex + 1} / ${sessionWords.length}`;
-}
-
-function resetCardDrag() {
-  if (!wordCard) return;
-  dragStart = null;
-  dragCurrent = null;
-  dragPointerId = null;
-  dragAxis = null;
-  wordCard.classList.remove("dragging", "swipe-preview-left", "swipe-preview-right", "swipe-preview-vertical");
-  wordCard.style.transform = "";
-}
-
-function updateSwipePreview(deltaX, deltaY) {
-  wordCard.classList.toggle("swipe-preview-right", deltaX > 70);
-  wordCard.classList.toggle("swipe-preview-left", deltaX < -70);
-  wordCard.classList.toggle("swipe-preview-vertical", Math.abs(deltaY) > 70);
-}
-
-function finishCardDrag() {
-  if (!dragStart || !dragCurrent) {
-    resetCardDrag();
-    return;
-  }
-  const deltaX = dragCurrent.x - dragStart.x;
-  const deltaY = dragCurrent.y - dragStart.y;
-  const absX = Math.abs(deltaX);
-  const absY = Math.abs(deltaY);
-  let review = null;
-  if (dragAxis === "x" && absX > 90 && absX > absY * 1.25) review = deltaX > 0 ? "known" : "again";
-  if (dragAxis === "y" && absY > 90 && absY > absX * 1.25) review = "hard";
-  if (review) {
-    const exitX = review === "known" ? 420 : review === "again" ? -420 : 0;
-    const exitY = review === "hard" ? (deltaY > 0 ? 420 : -420) : 0;
-    const exitRotation = exitX / 20;
-    wordCard.classList.remove("dragging");
-    wordCard.style.transform = `translate(${exitX}px, ${exitY}px) rotate(${exitRotation}deg)`;
-    window.setTimeout(() => reviewActiveWord(review), 120);
-    return;
-  }
-  resetCardDrag();
-}
-
-function renderTable() {
-  const rows = filteredWords.slice(0, 800);
-  tableBody.innerHTML = rows
-    .map((word) => {
-      const state = memoryState(word);
-      const label = memoryLabels[state];
-      return `
-        <tr>
-          <td data-label="Uyghur" class="${latinDisplay ? "latin-text" : ""}">${escapeHtml(displayUyghur(word))}</td>
-          <td data-label="Chinese">${escapeHtml(word.zh)}</td>
-          <td data-label="Part of Speech">${escapeHtml(word.pos)}</td>
-          <td data-label="Valency" class="${latinDisplay ? "latin-text" : "uyghur-text"}">${escapeHtml(displayValency(word))}</td>
-          <td data-label="Level">${escapeHtml(word.level)}</td>
-          <td data-label="Status" class="status-${state}">${label}</td>
-        </tr>
-      `;
-    })
-    .join("");
-}
-
-function makeChoices(word) {
-  const pool = currentBank.words.filter((item) => item.id !== word.id && item.level === word.level);
-  const options = shuffle(pool).slice(0, 3).map((item) => item.zh);
-  return shuffle([word.zh, ...options]);
-}
-
-function renderQuiz() {
-  if (!filteredWords.length) {
-    quizWord.textContent = "No words";
-    quizMeta.textContent = "";
-    choices.innerHTML = "";
-    quizResult.textContent = "";
-    quizAnswered = false;
-    return;
-  }
-  quizCurrent = shuffle(filteredWords)[0];
-  quizAnswered = false;
-  quizWord.textContent = displayUyghur(quizCurrent);
-  quizWord.classList.toggle("latin-text", latinDisplay);
-  quizMeta.textContent = `${quizCurrent.level} · ${quizCurrent.pos}`;
-  quizResult.textContent = "";
-  choices.innerHTML = makeChoices(quizCurrent)
-    .map((choice) => `<button type="button">${escapeHtml(choice)}</button>`)
-    .join("");
-}
-
-function renderMode() {
-  views.forEach((view) => view.classList.toggle("active", view.dataset.view === mode));
-  if (mode === "flashcard") renderCard();
-  if (mode === "quiz") renderQuiz();
-  if (mode === "list") renderTable();
-  reportEmbedHeight();
-}
-
-async function init() {
-  if (window.WORD_BANKS) {
-    payload = window.WORD_BANKS;
-  } else {
+  function save(key, value) {
+    if (!storageReady) return;
     try {
-    payload = await fetch("./data/wordbanks.json").then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
+      localStorage.setItem(key, value);
+      $("storage-message").hidden = true;
+      $("local-progress").hidden = false;
+    } catch {
+      $("storage-message").hidden = false;
+      $("local-progress").hidden = true;
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => {
+      const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return entities[char];
     });
-    } catch (error) {
-    document.body.insertAdjacentHTML(
-      "afterbegin",
-      `<div style="padding:12px 16px;background:#fff4df;color:#5d3b00;font-weight:800;border-bottom:1px solid #e8c77d">
-        Word bank data failed to load. Check that data/wordbanks.js or data/wordbanks.json is in this project folder.
-      </div>`
+  }
+
+  function getWordProgress(id) {
+    return progress[id] || { score: 0, reviews: 0 };
+  }
+
+  function memoryState(word) {
+    const score = getWordProgress(word.id).score;
+    if (score >= 4) return "known";
+    if (score > 0) return "fuzzy";
+    return "new";
+  }
+
+  function setWordProgress(id, delta) {
+    const item = getWordProgress(id);
+    item.score = Math.max(0, Math.min(5, item.score + delta));
+    item.reviews += 1;
+    item.updatedAt = new Date().toISOString();
+    progress[id] = item;
+    save(storageKey, JSON.stringify(progress));
+  }
+
+
+  function shuffle(items) {
+    const copy = [...items];
+    for (let index = copy.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [copy[index], copy[other]] = [copy[other], copy[index]];
+    }
+    return copy;
+  }
+
+  function normalize(text) {
+    return String(text || "").toLowerCase().normalize("NFC").trim();
+  }
+
+
+  function isVerb(word) {
+    return word?.pos === "动";
+  }
+
+  function arabicUyghurWithVerbMarker(word) {
+    const text = String(word?.ug || "").trim();
+    if (!text || !isVerb(word) || text.endsWith("ـ")) return text;
+    return `${text}ـ`;
+  }
+
+  const latinMap = {
+    "ا": "a",
+    "ە": "e",
+    "ې": "é",
+    "ى": "i",
+    "ي": "y",
+    "ۇ": "u",
+    "ۈ": "ü",
+    "و": "o",
+    "ۆ": "ö",
+    "ۋ": "w",
+    "ب": "b",
+    "پ": "p",
+    "ت": "t",
+    "ج": "j",
+    "چ": "ch",
+    "خ": "x",
+    "د": "d",
+    "ر": "r",
+    "ز": "z",
+    "ژ": "zh",
+    "س": "s",
+    "ش": "sh",
+    "غ": "gh",
+    "ف": "f",
+    "ق": "q",
+    "ك": "k",
+    "گ": "g",
+    "ڭ": "ng",
+    "ل": "l",
+    "م": "m",
+    "ن": "n",
+    "ھ": "h",
+  };
+
+  function toLatinUyghur(text) {
+    let hasLettersInToken = false;
+    let result = "";
+    for (const char of String(text || "")) {
+      if (char === "ئ") {
+        result += hasLettersInToken ? "'" : "";
+        continue;
+      }
+      if (char === "ـ") {
+        result += "-";
+        continue;
+      }
+      if (latinMap[char]) {
+        result += latinMap[char];
+        hasLettersInToken = true;
+        continue;
+      }
+      result += char;
+      if (/[\s,，،؛;:.!?؟()[\]{}"“”'‘’]/.test(char)) hasLettersInToken = false;
+    }
+    return result;
+  }
+
+  function displayUyghur(word) {
+    const marked = arabicUyghurWithVerbMarker(word);
+    return latinDisplay ? toLatinUyghur(marked) : marked;
+  }
+
+  function displayValency(word) {
+    const value = String(word?.valency || "").trim();
+    return latinDisplay ? toLatinUyghur(value) : value;
+  }
+
+  function normalizePayload(rawPayload) {
+    const normalized = {
+      ...rawPayload,
+      banks: (rawPayload?.banks || []).map((bank) => {
+        if (!Array.isArray(bank.rows) || !Array.isArray(bank.columns)) return bank;
+        const words = bank.rows.map((row, rowIndex) => {
+          const word = {};
+          bank.columns.forEach((column, columnIndex) => {
+            word[column] = row[columnIndex] ?? "";
+          });
+          if (!word.id) word.id = `${bank.id}-${rowIndex + 1}`;
+          return word;
+        });
+        // The supplied level totals include rows that have no level.
+        const levels = {};
+        for (const word of words) {
+          word.level ||= "ungraded";
+          levels[word.level] = (levels[word.level] || 0) + 1;
+        }
+        return { ...bank, levels, words };
+      }),
+    };
+    return normalized;
+  }
+
+  function levelName(level) {
+    return level === "ungraded" ? t("ungraded") : level;
+  }
+
+  function selectBank() {
+    bank = payload.banks[bankSelect.selectedIndex];
+    $("bank-field").hidden = payload.banks.length === 1;
+    $("bank-name").textContent = bankSelect.selectedOptions[0].text;
+    levelSelect.replaceChildren(new Option(t("allLevels") + " (" + bank.words.length + ")", "all"));
+    const levels = Object.keys(bank.levels).sort((a, b) => {
+      if (a === "ungraded") return 1;
+      if (b === "ungraded") return -1;
+      return a.localeCompare(b);
+    });
+    for (const level of levels) {
+      levelSelect.add(new Option(levelName(level) + " (" + bank.levels[level] + ")", level));
+    }
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const query = normalize(search.value);
+    selection = bank.words.filter(word =>
+      (levelSelect.value === "all" || word.level === levelSelect.value) &&
+      (!query || word.searchText.includes(query))
     );
-    throw error;
-    }
-  }
-  payload = normalizePayload(payload);
-  renderBankOptions();
-  renderLevelOptions();
-  syncLatinToggle();
-  applyFilters();
-}
-
-bankSelect.addEventListener("change", () => {
-  currentBank = selectedBank();
-  renderLevelOptions();
-  applyFilters();
-});
-
-launchBankSelect.addEventListener("change", () => {
-  bankSelect.value = launchBankSelect.value;
-  currentBank = selectedBank();
-  renderLevelOptions();
-});
-
-levelSelect.addEventListener("change", () => {
-  syncLevelSelection(levelSelect.value);
-  applyFilters();
-});
-
-launchLevelSelect.addEventListener("change", () => {
-  syncLevelSelection(launchLevelSelect.value);
-  applyFilters();
-});
-
-searchInput.addEventListener("input", () => {
-  launchSearchInput.value = searchInput.value;
-  applyFilters();
-});
-
-launchSearchInput.addEventListener("input", () => {
-  searchInput.value = launchSearchInput.value;
-  applyFilters();
-});
-onlyDueInput.addEventListener("change", applyFilters);
-shuffleInput.addEventListener("change", applyFilters);
-
-modeTabs.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-mode]");
-  if (!button) return;
-  if (mode === button.dataset.mode) return;
-  setMode(button.dataset.mode);
-});
-
-launchModes.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-start-mode]");
-  if (!button) return;
-  startStudy(button.dataset.startMode);
-});
-
-changeSetup.addEventListener("click", showSetup);
-
-revealButton.addEventListener("click", () => {
-  cardMeaning.hidden = false;
-});
-
-prevCard.addEventListener("click", () => {
-  cardIndex = Math.max(0, cardIndex - 1);
-  renderCard();
-});
-
-nextCard.addEventListener("click", () => {
-  cardIndex = Math.min(sessionWords.length - 1, cardIndex + 1);
-  renderCard();
-});
-
-reviewActions.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-review]");
-  if (!button) return;
-  reviewActiveWord(button.dataset.review);
-});
-
-wordCard.addEventListener("pointerdown", (event) => {
-  if (event.target.closest("button")) return;
-  if (!activeWord() || reviewClickLocked) return;
-  dragStart = { x: event.clientX, y: event.clientY };
-  dragCurrent = dragStart;
-  dragPointerId = event.pointerId;
-  dragAxis = null;
-});
-
-wordCard.addEventListener("pointermove", (event) => {
-  if (event.pointerId !== dragPointerId || !dragStart) return;
-  dragCurrent = { x: event.clientX, y: event.clientY };
-  const deltaX = dragCurrent.x - dragStart.x;
-  const deltaY = dragCurrent.y - dragStart.y;
-  const absX = Math.abs(deltaX);
-  const absY = Math.abs(deltaY);
-
-  if (!dragAxis && (absX > 10 || absY > 10)) {
-    dragAxis = absX > absY * 1.35 ? "x" : "y";
-    if (dragAxis) {
-      wordCard.classList.add("dragging");
-      wordCard.setPointerCapture(event.pointerId);
-    }
+    session = selection.filter(word => !onlyDue.checked || memoryState(word) !== "known");
+    if (shuffleOrder.checked && mode !== "list") session = shuffle(session);
+    index = 0;
+    listPage = 1;
+    render();
   }
 
-  if (!dragAxis) return;
-  event.preventDefault();
-  const rotation = dragAxis === "x" ? Math.max(-12, Math.min(12, deltaX / 18)) : 0;
-  const translateX = dragAxis === "x" ? deltaX : 0;
-  const translateY = dragAxis === "y" ? deltaY : 0;
-  wordCard.style.transform = `translate(${translateX}px, ${translateY}px) rotate(${rotation}deg)`;
-  updateSwipePreview(deltaX, deltaY);
-});
+  function showProgress() {
+    const counts = { known: 0, fuzzy: 0, new: 0 };
+    for (const word of selection) counts[memoryState(word)]++;
+    $("known-count").textContent = counts.known;
+    $("learning-count").textContent = counts.fuzzy;
+    $("new-count").textContent = counts.new;
+    const unit = 100 / Math.max(1, selection.length);
+    $("known-bar").style.width = counts.known * unit + "%";
+    $("learning-bar").style.width = counts.fuzzy * unit + "%";
+  }
 
-wordCard.addEventListener("pointerup", finishCardDrag);
-wordCard.addEventListener("pointercancel", resetCardDrag);
+  function showScript(element, text) {
+    element.lang = latinDisplay ? "ug-Latn" : "ug-Arab";
+    element.dir = latinDisplay ? "ltr" : "rtl";
+    element.textContent = text;
+  }
 
-resetSession.addEventListener("click", applyFilters);
+  function renderCard() {
+    const word = session[index];
+    $("card-level").textContent = levelName(word.level);
+    $("card-pos").textContent = word.pos;
+    showScript($("card-ug"), displayUyghur(word));
+    showScript($("card-valency"), displayValency(word));
+    $("card-zh").textContent = word.zh;
+    $("card-zh").hidden = true;
+    $("reveal").hidden = false;
+    $("card-position").textContent = (index + 1) + " / " + session.length;
+    $("prev-card").disabled = index === 0;
+    $("next-card").disabled = index === session.length - 1;
+  }
 
-clearProgress.addEventListener("click", () => {
-  for (const key of Object.keys(progress)) delete progress[key];
-  saveProgress();
-  applyFilters();
-});
+  function reveal() {
+    $("card-zh").hidden = false;
+    $("reveal").hidden = true;
+  }
 
-latinToggle?.addEventListener("click", () => {
-  latinDisplay = !latinDisplay;
-  localStorage.setItem("uyghur-vocab-latin-display", latinDisplay ? "1" : "0");
-  syncLatinToggle();
-  renderMode();
-});
+  function advance() {
+    if (onlyDue.checked && memoryState(session[index]) === "known") {
+      session.splice(index, 1);
+    } else {
+      index++;
+    }
+    if (index >= session.length) index = 0;
+    render();
+  }
 
-choices.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button || !quizCurrent || quizAnswered) return;
-  quizAnswered = true;
-  const correct = button.textContent === quizCurrent.zh;
-  button.classList.add(correct ? "correct" : "wrong");
-  choices.querySelectorAll("button").forEach((item) => {
-    item.disabled = true;
+  function review(action) {
+    if (reviewLocked || !session.length || mode !== "flashcard") return;
+    reviewLocked = true;
+    setWordProgress(session[index].id, { again: -1, hard: 1, known: 2 }[action]);
+    advance();
+    setTimeout(() => { reviewLocked = false; }, 200);
+  }
+
+  // Distractors use different meanings, even for synonyms in the same word bank.
+  function renderQuiz() {
+    const word = session[index];
+    answered = false;
+    showScript($("quiz-word"), displayUyghur(word));
+    $("quiz-meta").textContent = levelName(word.level) + " · " + word.pos;
+    $("quiz-result").textContent = "";
+    const meanings = new Set([word.zh]);
+    for (const alternative of shuffle(bank.words)) {
+      if (alternative.level === word.level && alternative.ug !== word.ug) meanings.add(alternative.zh);
+      if (meanings.size === 4) break;
+    }
+    options.replaceChildren(...shuffle([...meanings]).map(meaning => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = meaning;
+      return button;
+    }));
+  }
+
+  function answer(button) {
+    if (answered || !button || mode !== "quiz") return;
+    answered = true;
+    const word = session[index];
+    const correct = button.textContent === word.zh;
+    for (const option of options.children) {
+      option.disabled = true;
+      if (option.textContent === word.zh) option.classList.add("correct");
+    }
+    if (!correct) button.classList.add("wrong");
+    $("quiz-result").textContent = correct ? t("correctAnswer") : t("answerLabel") + ": " + word.zh;
+    setWordProgress(word.id, correct ? 1 : -1);
+    showProgress();
+    $("next-quiz").focus({preventScroll: true});
+  }
+
+  const renderPager = toolKit.pager(page => {
+    listPage = page;
+    renderList();
+    document.querySelector(".study-head").scrollIntoView();
   });
-  setWordProgress(quizCurrent.id, correct ? 1 : -1);
-  quizResult.textContent = correct
-    ? `Correct: ${quizCurrent.zh}`
-    : `Answer: ${quizCurrent.zh}`;
-  updateStats();
-});
 
-nextQuiz.addEventListener("click", renderQuiz);
+  function renderList() {
+    const start = (listPage - 1) * pageSize;
+    const script = latinDisplay ? 'dir="ltr" lang="ug-Latn"' : 'dir="rtl" lang="ug-Arab"';
+    $("word-table").innerHTML = session.slice(start, start + pageSize).map((word, offset) => {
+      const state = memoryState(word);
+      const label = t({ known: "known", fuzzy: "learning", new: "newWord" }[state]);
+      return `<tr>
+        <td><button type="button" data-index="${start + offset}" ${script}>${escapeHtml(displayUyghur(word))}</button>
+          <small ${script}>${escapeHtml(displayValency(word))}</small></td>
+        <td lang="zh" dir="ltr"><small>${escapeHtml(word.pos)}</small> ${escapeHtml(word.zh)}</td>
+        <td>${escapeHtml(levelName(word.level))}</td>
+        <td class="status-${state}">${label}</td>
+      </tr>`;
+    }).join("");
+    renderPager(listPage, Math.ceil(session.length / pageSize));
+  }
 
-init();
+  function render() {
+    tabs.forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.mode === mode)));
+    views.forEach(view => { view.hidden = view.dataset.view !== mode || !session.length; });
+    $("no-words").hidden = session.length > 0;
+    shuffleOrder.closest("label").hidden = mode === "list";
+    latinToggle.setAttribute("aria-pressed", String(latinDisplay));
+    latinToggle.setAttribute("aria-label", t("romanized"));
+    showProgress();
+    if (!session.length) {
+      $("no-words").textContent = t(selection.length ? "studyComplete" : "noWords");
+      return;
+    }
+    if (mode === "flashcard") renderCard();
+    if (mode === "quiz") renderQuiz();
+    if (mode === "list") renderList();
+  }
+
+  function switchMode(next, target = session[index]) {
+    if (mode === next) return;
+    const previous = mode;
+    mode = next;
+    if (onlyDue.checked) session = session.filter(word => memoryState(word) !== "known");
+    if (mode === "list") {
+      session.sort((a, b) => a.order - b.order);
+      const row = Math.max(0, session.indexOf(target));
+      listPage = Math.floor(row / pageSize) + 1;
+    } else if (previous === "list" && shuffleOrder.checked) {
+      session = shuffle(session);
+    }
+    index = Math.max(0, session.indexOf(target));
+    render();
+  }
+
+  bankSelect.addEventListener("change", selectBank);
+  levelSelect.addEventListener("change", applyFilters);
+  search.addEventListener("input", applyFilters);
+  onlyDue.addEventListener("change", applyFilters);
+  shuffleOrder.addEventListener("change", applyFilters);
+  tabs.forEach(tab => tab.addEventListener("click", () => switchMode(tab.dataset.mode)));
+  $("word-table").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    switchMode("flashcard", session[Number(button.dataset.index)]);
+    document.querySelector(".study-head").scrollIntoView();
+    $("reveal").focus({preventScroll: true});
+  });
+
+  $("reveal").addEventListener("click", reveal);
+  $("prev-card").addEventListener("click", () => {
+    if (index > 0) { index--; renderCard(); }
+  });
+  $("next-card").addEventListener("click", () => {
+    if (index < session.length - 1) { index++; renderCard(); }
+  });
+  $("next-quiz").addEventListener("click", advance);
+  options.addEventListener("click", event => answer(event.target.closest("button")));
+  document.querySelectorAll("[data-review]").forEach(button => {
+    button.addEventListener("click", () => review(button.dataset.review));
+  });
+  $("clear-progress").addEventListener("click", () => {
+    if (!window.confirm(t("clearConfirm"))) return;
+    for (const word of bank.words) delete progress[word.id];
+    save(storageKey, JSON.stringify(progress));
+    applyFilters();
+  });
+  latinToggle.addEventListener("click", () => {
+    latinDisplay = !latinDisplay;
+    save(latinKey, latinDisplay ? "1" : "0");
+    latinToggle.setAttribute("aria-pressed", String(latinDisplay));
+    const word = session[index];
+    if (!word) return;
+    if (mode === "list") return renderList();
+    showScript($(mode === "quiz" ? "quiz-word" : "card-ug"), displayUyghur(word));
+    if (mode === "flashcard") showScript($("card-valency"), displayValency(word));
+  });
+
+  document.addEventListener("keydown", event => {
+    if (!session.length || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest("input, select, textarea, a, .site-header, summary")) return;
+    if (mode === "flashcard") {
+      if (event.code === "Space" && !event.target.closest("button")) {
+        event.preventDefault();
+        reveal();
+      }
+      if (event.key === "ArrowLeft") $("prev-card").click();
+      if (event.key === "ArrowRight") $("next-card").click();
+      if (/^[123]$/.test(event.key)) review(["again", "hard", "known"][Number(event.key) - 1]);
+    } else if (mode === "quiz" && /^[1234]$/.test(event.key)) {
+      answer(options.children[Number(event.key) - 1]);
+    }
+  });
+
+  // Limit gesture capture to the word itself so the rest of the page can scroll.
+  const face = card.querySelector(".word-face");
+  let start = null;
+  face.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || reviewLocked) return;
+    start = { x: event.clientX, y: event.clientY };
+    face.setPointerCapture(event.pointerId);
+  });
+  function dragAction(event) {
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > Math.max(75, Math.abs(dy) * 1.2)) return dx > 0 ? "known" : "again";
+    if (Math.abs(dy) > Math.max(75, Math.abs(dx) * 1.2)) return "hard";
+    return "";
+  }
+  face.addEventListener("pointermove", event => {
+    if (start && event.isPrimary) card.dataset.swipe = dragAction(event);
+  });
+  face.addEventListener("pointerup", event => {
+    if (!start || !event.isPrimary) return;
+    const action = dragAction(event);
+    if (action) review(action);
+    else if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) reveal();
+  });
+  face.addEventListener("lostpointercapture", () => {
+    start = null;
+    delete card.dataset.swipe;
+  });
+
+  let payload = window.WORD_BANKS;
+  if (!payload) {
+    try {
+      const response = await fetch("app/data/wordbanks.json");
+      if (!response.ok) return toolKit.failed();
+      payload = await response.json();
+    } catch {
+      return toolKit.failed();
+    }
+  }
+  if (!payload?.banks?.length) return toolKit.failed();
+  payload = normalizePayload(payload);
+  payload.banks.forEach(item => {
+    bankSelect.add(new Option(item.id === "tq5000" && !document.documentElement.lang.startsWith("zh")
+      ? "Uyghur Common 5000" : item.name, item.id));
+    item.words.forEach((word, i) => {
+      word.order = i;
+      word.searchText = normalize([word.zh, word.ug, toLatinUyghur(word.ug), word.pos,
+        word.valency, toLatinUyghur(word.valency), word.level].join(" "));
+    });
+  });
+  if (matchMedia("(max-width: 740px)").matches) document.querySelector(".progress").open = false;
+  selectBank();
+})();

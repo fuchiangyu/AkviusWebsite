@@ -10,7 +10,7 @@
   <body data-page="categories">
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
-        <button class="brand" type="button" aria-label="Open navigation" aria-expanded="false"><span class="brand-mark"><img src="../../../../assets/img/avatar.png" alt="" /></span><span>Akvius</span></button>
+        <a class="brand" href="../../../../index.html"><img width="40" height="40" src="../../../../assets/img/avatar.webp" alt="" />Akvius</a>
         <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -21,8 +21,8 @@
           <a href="../../../../timeline/index.html" data-page="timeline">Timeline</a>
         </div>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-          <span class="theme-toggle-sun">&#9728;</span>
-          <span class="theme-toggle-moon">&#9790;</span>
+          <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+          <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg>
         </button>
       </nav>
     </header>
@@ -32,8 +32,8 @@
         <div class="section-heading article-page-heading article-story-heading">
           <nav class="page-trail" aria-label="Breadcrumb">
             <a class="trail-home" href="../../../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8" /><path d="M5.5 10v10h13V10" /><path d="M9.5 20v-6h5v6" /></svg></a>
-            <a href="../../../index.html">Categories</a>
-            <a href="../../index.html">Languages</a>
+            <a href="../../../index.html" data-text-key="navCategories">Categories</a>
+            <a href="../../index.html" data-text-key="navLanguages">Languages</a>
             <a href="../index.html">Chaghatay</a>
             <span data-post-title="post-chaghatay-dictionary">Chaghatay Dictionary</span>
           </nav>
@@ -46,7 +46,7 @@
             </button>
             <div class="article-toc-panel">
               <a href="#overview">Overview</a>
-              <a href="#notes">Notes</a>
+              <a href="#notes" data-text-key="navNotes">Notes</a>
               <a href="#features">Features</a>
               <a href="#links">Tool links</a>
             </div>
