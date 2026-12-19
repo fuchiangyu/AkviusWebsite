@@ -421,7 +421,8 @@ const applyLanguage = () => {
   });
 
   document.querySelectorAll("[data-text-key]").forEach((node) => {
-    node.textContent = t(node.dataset.textKey);
+    const text = translateOptional(node.dataset.textKey);
+    if (text) node.textContent = text;
   });
 
   document.querySelectorAll("[data-site-search]").forEach((input) => {
@@ -449,20 +450,6 @@ const applyLanguage = () => {
   document.querySelectorAll("[data-post-count-label]").forEach((node) => {
     const count = Number(node.dataset.postCountLabel || 0);
     node.textContent = `${siteData.formatCount(count)} ${t(count === 1 ? "unitPost" : "unitPosts")}`;
-  });
-
-  document.querySelectorAll("[data-version-note]").forEach((node) => {
-    const version = siteData.versions.find((item) => item.key === node.dataset.versionNote);
-    if (node.matches("ul")) {
-      node.innerHTML = "";
-      getLocalizedVersionNotes(version).forEach((note) => {
-        const item = document.createElement("li");
-        item.textContent = note;
-        node.appendChild(item);
-      });
-      return;
-    }
-    node.textContent = getLocalizedVersionNote(version);
   });
 
   document.querySelectorAll("time[datetime]").forEach((time) => {
@@ -953,22 +940,18 @@ const renderCurrentVersion = () => {
 
 renderCurrentVersion();
 
+const newestFirst = (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt);
+
 const renderLatest = () => {
-  const articles = document.querySelector("[data-recent-posts]");
-  const list = articles || document.querySelector("[data-timeline-updates]");
+  const list = document.querySelector("[data-recent-posts]");
   if (!list) return;
 
-  const posts = [...siteData.postTargets]
-    .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
-    .slice(0, articles ? 3 : 5);
+  const posts = [...siteData.postTargets].sort(newestFirst).slice(0, 3);
 
   list.innerHTML = posts.map((post) => {
     const title = escapeSearchHtml(getLocalizedPostTitle(post));
     const date = `<time datetime="${post.publishedAt}">${formatDisplayDate(post.publishedAt)}</time>`;
     const href = localHref(post.href);
-    if (!articles) {
-      return `<a class="timeline-update-item" href="${href}"><strong>${title}</strong>${date}</a>`;
-    }
     const tag = getLocalizedTagTitle(post.tags[0] || post.category);
     const tool = siteData.pageLikeTargets[post.tool];
     const shortcut = tool?.action ? `
@@ -996,15 +979,17 @@ const renderTimeline = () => {
   if (!track) return;
   track.querySelectorAll(".timeline-node, .timeline-empty").forEach((node) => node.remove());
 
-  const posts = [
-    ...siteData.postTargets,
-    ...(siteData.versions || []).map((version) => ({
-      ...version,
-      category: t("navLogs"),
-      title: version.title,
-    })),
-  ].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+  const posts = [...siteData.postTargets, ...(siteData.versions || [])].sort(newestFirst);
   track.dataset.count = String(posts.length);
+
+  const updates = document.querySelector("[data-timeline-updates]");
+  if (updates) {
+    updates.innerHTML = posts.slice(0, 3).map((post) => {
+      const title = escapeSearchHtml(getLocalizedPostTitle(post));
+      const date = `<time datetime="${post.publishedAt}">${formatDisplayDate(post.publishedAt)}</time>`;
+      return `<a class="timeline-update-item" href="${localHref(post.href)}"><strong>${title}</strong>${date}</a>`;
+    }).join("");
+  }
 
   if (!posts.length) {
     track.insertAdjacentHTML(
