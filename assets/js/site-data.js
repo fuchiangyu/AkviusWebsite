@@ -43,7 +43,7 @@ window.AkviusData = (() => {
             key: "post-haiyue-zhongxing-song",
             title: "海嶽中興頌",
             cover: "assets/img/haiyue-zhongxing-song.svg",
-            href: "categories/music/posts/haiyue-zhongxing-song.html",
+            href: "categories/music/scores/haiyue-zhongxing-song.html",
             category: "Music",
             publishedAt: "2026-12-20",
             tags: ["Guitar"],
@@ -54,7 +54,7 @@ window.AkviusData = (() => {
             key: "post-guoqi",
             title: "國旗",
             cover: "assets/img/guoqi.svg",
-            href: "categories/music/posts/guoqi.html",
+            href: "categories/music/scores/guoqi.html",
             category: "Music",
             publishedAt: "2026-12-20",
             tags: ["Guitar"],
@@ -152,7 +152,7 @@ window.AkviusData = (() => {
     music: {
       title: "Music",
       href: "categories/music/index.html",
-      description: "Listening notes and guitar scores.",
+      description: "Interactive guitar scores.",
     },
     notes: {
       title: "Notes",
@@ -177,8 +177,8 @@ window.AkviusData = (() => {
   };
 
   const postSummaries = {
-    "post-haiyue-zhongxing-song": "A three-verse chorus by Qin Xiaoyi and Huang Youdi, arranged for guitar in D shapes.",
-    "post-guoqi": "Chi Yuanyou’s 1935 solo recording, with a guitar part adapted from the piano.",
+    "post-haiyue-zhongxing-song": "Guitar score · Qin Xiaoyi / Huang Youdi",
+    "post-guoqi": "Guitar score · Chi Yuanyou · 1935",
     "post-chaghatay-dictionary":
       "A small website for looking up Chaghatay words. The data is based on A Dictionary of Early Middle Turkic.",
     "post-uyghur-vocabulary-trainer":

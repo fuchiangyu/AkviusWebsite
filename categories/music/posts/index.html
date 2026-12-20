@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Music Articles | Akvius</title>
-    <meta name="description" content="Listening notes and interactive guitar scores for 海嶽中興頌 and 國旗." />
+    <title>Guitar scores | Akvius</title>
+    <meta name="description" content="Interactive guitar scores for 海嶽中興頌 and 國旗." />
     <link rel="stylesheet" href="../../../assets/css/styles.css" />
-    <link rel="stylesheet" href="../../../assets/css/music.css" />
+    <link rel="stylesheet" href="../../../assets/css/music.css?v=scores-20261220" />
   </head>
   <body data-page="categories">
     <header class="site-header">
@@ -36,7 +36,7 @@
             <a href="../index.html" data-text-key="navMusic">Music</a>
             <span data-text-key="navPosts">Posts</span>
           </nav>
-          <h1 class="page-title" data-text-key="musicArticles">Music Articles</h1>
+          <h1 class="page-title" data-text-key="musicArticles">Guitar scores</h1>
         </div>
         <div class="music-entries">
           <article class="entry-row">
@@ -47,13 +47,21 @@
                 <time datetime="2026-12-20">2026/12/20</time>
                 <bdi>4:26</bdi>
               </div>
-              <h3><a class="entry" href="haiyue-zhongxing-song.html" lang="zh-Hant">海嶽中興頌</a></h3>
-              <p data-text-key="haiyueSummary">A three-verse chorus by Qin Xiaoyi and Huang Youdi, arranged for guitar in D shapes.</p>
-              <a class="entry-tool" href="../scores/haiyue-zhongxing-song.html" aria-describedby="haiyue-score">
-                <span data-text-key="openScore">Open guitar score</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-              </a>
-              <span hidden id="haiyue-score">海嶽中興頌</span>
+              <h3><a class="entry" id="haiyue-title" href="../scores/haiyue-zhongxing-song.html" lang="zh-Hant">海嶽中興頌</a></h3>
+              <p data-text-key="haiyueSummary">Guitar score · Qin Xiaoyi / Huang Youdi</p>
+              <div class="score-actions">
+                <a class="entry-tool" href="../scores/haiyue-zhongxing-song.html" download="海嶽中興頌－吉他跟練譜.html" aria-describedby="haiyue-title">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+                  <span data-text-key="scoreDownload">Download offline copy</span>
+                  <bdi>23.8 MiB</bdi>
+                </a>
+                <button class="like-button" type="button" data-like-key="post-haiyue-zhongxing-song" aria-describedby="haiyue-title" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20s-7-4.4-9.2-8.2C.8 8.3 2.7 4.5 6.5 4.5c2 0 3.5 1 4.4 2.4.9-1.4 2.4-2.4 4.4-2.4 3.8 0 5.7 3.8 3.7 7.3C19 15.6 12 20 12 20Z" />
+                  </svg>
+                  <span data-like-value>0</span>
+                </button>
+              </div>
             </div>
           </article>
           <article class="entry-row">
@@ -64,29 +72,34 @@
                 <time datetime="2026-12-20">2026/12/20</time>
                 <bdi>2:39</bdi>
               </div>
-              <h3><a class="entry" href="guoqi.html" lang="zh-Hant">國旗</a></h3>
-              <p data-text-key="guoqiSummary">Chi Yuanyou’s 1935 solo recording, with a guitar part adapted from the piano.</p>
-              <a class="entry-tool" href="../scores/guoqi.html" aria-describedby="guoqi-score">
-                <span data-text-key="openScore">Open guitar score</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-              </a>
-              <span hidden id="guoqi-score">國旗</span>
+              <h3><a class="entry" id="guoqi-title" href="../scores/guoqi.html" lang="zh-Hant">國旗</a></h3>
+              <p data-text-key="guoqiSummary">Guitar score · Chi Yuanyou · 1935</p>
+              <div class="score-actions">
+                <a class="entry-tool" href="../scores/guoqi.html" download="國旗－吉他跟練譜.html" aria-describedby="guoqi-title">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+                  <span data-text-key="scoreDownload">Download offline copy</span>
+                  <bdi>12.2 MiB</bdi>
+                </a>
+                <button class="like-button" type="button" data-like-key="post-guoqi" aria-describedby="guoqi-title" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20s-7-4.4-9.2-8.2C.8 8.3 2.7 4.5 6.5 4.5c2 0 3.5 1 4.4 2.4.9-1.4 2.4-2.4 4.4-2.4 3.8 0 5.7 3.8 3.7 7.3C19 15.6 12 20 12 20Z" />
+                  </svg>
+                  <span data-like-value>0</span>
+                </button>
+              </div>
             </div>
           </article>
         </div>
       </section>
-        </div>
-      </section>
     </main>
     <footer class="site-footer"><p>&copy; 2026 Akvius. Stay curious. Keep passions.</p></footer>
-    <script src="../../../assets/js/site-data.js?v=music-20261220"></script>
+    <script src="../../../assets/js/site-data.js?v=scores-20261220"></script>
     <script src="../../../assets/js/site-config.js"></script>
     <script src="../../../assets/js/site-stats.js"></script>
     <script src="../../../assets/js/site-translations.js"></script>
     <script src="../../../assets/js/translations/zh-hant-map.js"></script>
     <script src="../../../assets/js/translations/ug-transliteration.js"></script>
-    <script src="../../../assets/js/translations/common.js?v=music-20261220"></script>
-    <script src="../../../assets/js/translations/posts/music.js"></script>
-    <script src="../../../assets/js/script.js?v=music-20261220"></script>
+    <script src="../../../assets/js/translations/common.js?v=scores-20261220"></script>
+    <script src="../../../assets/js/script.js?v=scores-20261220"></script>
   </body>
 </html>
