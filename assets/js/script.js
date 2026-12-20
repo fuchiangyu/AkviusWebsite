@@ -109,6 +109,7 @@ const getLocalizedTagTitle = (tag) => {
       project: "tagProject",
       uyghur: "tagUyghur",
       vocabulary: "tagVocabulary",
+      guitar: "tagGuitar",
     }[tagKey] || "";
   const translated = translationKey ? t(translationKey) : "";
   return translated && translated !== translationKey ? translated : String(tag || "");

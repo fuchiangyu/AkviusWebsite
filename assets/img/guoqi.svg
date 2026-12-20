@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <linearGradient id="vinyl" x2=".92" y2="1">
+      <stop stop-color="#0e1d21"/><stop offset=".23" stop-color="#425153"/><stop offset=".51" stop-color="#162328"/><stop offset=".7" stop-color="#394343"/><stop offset="1" stop-color="#132225"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="1" y2=".24">
+      <stop stop-color="#a46b37"/><stop offset=".55" stop-color="#f2d598"/><stop offset="1" stop-color="#bc814b"/>
+    </linearGradient>
+    <pattern id="grain" width="10" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0h10M0 4h10" stroke="#612312" opacity=".24"/>
+    </pattern>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" stitchTiles="stitch"/></filter>
+    <g id="rings" fill="none" stroke="#a8ae9d" stroke-width="1">
+      <circle r="126"/><circle r="131"/><circle r="136"/><circle r="141"/><circle r="146"/><circle r="151"/><circle r="156"/><circle r="161"/>
+    </g>
+  </defs>
+  <path fill="#b6603d" d="M0 0h640v480H0z"/>
+  <path fill="url(#grain)" d="M0 0h640v480H0z"/>
+  <rect width="596" height="436" x="22" y="22" rx="28" fill="none" stroke="#743e2e" stroke-width="6"/>
+  <g transform="translate(260 239) rotate(-13)">
+    <circle cy="11" r="233" fill="#3d2319" opacity=".5"/>
+    <circle r="233" fill="url(#vinyl)" stroke="#172325" stroke-width="4"/>
+    <g opacity=".55"><use href="#rings"/><use href="#rings" transform="scale(1.15)"/><use href="#rings" transform="scale(1.37)"/></g>
+    <path fill="#e8dec4" opacity=".11" d="M0 0l-101-205a229 229 0 0 1 93-24zm0 0 101 205a229 229 0 0 1-93 24z"/>
+    <circle r="106" fill="#ebc882"/>
+    <circle r="100" stroke="#8c3f26" stroke-width="2" fill="#a43622"/>
+    <circle r="94" stroke="#f4d794" fill="none"/>
+    <g fill="#f8dfa6" text-anchor="middle" font-family="Georgia, serif">
+      <text y="-27" font-size="37" letter-spacing="2">1935</text>
+      <text y="56" font-size="14" letter-spacing="4">78 RPM</text>
+    </g>
+    <path d="M-84-12H84M-83 15H83M-44 26H44" stroke="#ecc785" stroke-width="2"/>
+    <circle r="11" fill="url(#brass)" stroke="#491d15" stroke-width="5"/>
+  </g>
+  <circle cx="527" cy="98" r="54" fill="#192327" stroke="url(#brass)" stroke-width="7"/>
+  <circle cx="527" cy="98" r="25" fill="#d39c64"/>
+  <path d="M527 98l-45 165q-8 29-94 64" fill="none" stroke="#3e2520" stroke-width="26"/>
+  <path d="M527 98l-45 165q-8 29-94 64" fill="none" stroke="url(#brass)" stroke-width="18"/>
+  <g transform="translate(385 328) rotate(-24)">
+    <rect x="-29" y="-21" width="64" height="42" rx="4" fill="#17262a" stroke="#deb977" stroke-width="4"/>
+    <path d="M-19-12v24m8-24v24m8-24v24" stroke="#c7a276" stroke-width="3"/>
+  </g>
+  <path filter="url(#paper)" d="M0 0h640v480H0z" opacity=".2"/>
+</svg>

@@ -38,7 +38,30 @@ window.AkviusData = (() => {
         ],
       },
       music: {
-        posts: [],
+        posts: [
+          {
+            key: "post-haiyue-zhongxing-song",
+            title: "海嶽中興頌",
+            cover: "assets/img/haiyue-zhongxing-song.svg",
+            href: "categories/music/posts/haiyue-zhongxing-song.html",
+            category: "Music",
+            publishedAt: "2026-12-20",
+            tags: ["Guitar"],
+            searchText: "海岳中兴颂 海岳中興頌 秦孝仪 秦孝儀 黄友棣 黃友棣 合唱 吉他谱 吉他譜 guitar Haiyue Zhongxing Song",
+            translationKeys: { summary: "haiyueSummary" },
+          },
+          {
+            key: "post-guoqi",
+            title: "國旗",
+            cover: "assets/img/guoqi.svg",
+            href: "categories/music/posts/guoqi.html",
+            category: "Music",
+            publishedAt: "2026-12-20",
+            tags: ["Guitar"],
+            searchText: "国旗 池元又 1935 百代 童声 童聲 吉他谱 吉他譜 guitar Guoqi The National Flag",
+            translationKeys: { summary: "guoqiSummary" },
+          },
+        ],
       },
       notes: {
         posts: [],
@@ -129,7 +152,7 @@ window.AkviusData = (() => {
     music: {
       title: "Music",
       href: "categories/music/index.html",
-      description: "Songs, lyrics, theory, playlists, and music inspiration.",
+      description: "Listening notes and guitar scores.",
     },
     notes: {
       title: "Notes",
@@ -154,6 +177,8 @@ window.AkviusData = (() => {
   };
 
   const postSummaries = {
+    "post-haiyue-zhongxing-song": "A three-verse chorus by Qin Xiaoyi and Huang Youdi, arranged for guitar in D shapes.",
+    "post-guoqi": "Chi Yuanyou’s 1935 solo recording, with a guitar part adapted from the piano.",
     "post-chaghatay-dictionary":
       "A small website for looking up Chaghatay words. The data is based on A Dictionary of Early Middle Turkic.",
     "post-uyghur-vocabulary-trainer":
@@ -201,7 +226,7 @@ window.AkviusData = (() => {
       title: post.title,
       href: post.href,
       description: postSummaries[post.key] || `${post.category || "Post"} article.`,
-      searchText: `${post.title} ${post.category || ""} ${(post.tags || []).join(" ")} ${postSummaries[post.key] || ""}`,
+      searchText: `${post.title} ${post.category || ""} ${(post.tags || []).join(" ")} ${postSummaries[post.key] || ""} ${post.searchText || ""}`,
     })),
     ...Object.values(siteContent.categories).flatMap((category) =>
       (category.apps || []).map((app) => ({

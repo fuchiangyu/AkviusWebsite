@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Playlist Articles | Akvius</title>
-    <meta name="description" content="Playlist Articles for Akvius." />
+    <title>Music Articles | Akvius</title>
+    <meta name="description" content="Listening notes and interactive guitar scores for 海嶽中興頌 and 國旗." />
     <link rel="stylesheet" href="../../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../../assets/css/music.css" />
   </head>
   <body data-page="categories">
     <header class="site-header">
@@ -27,37 +28,65 @@
       </nav>
     </header>
     <main class="page-main">
-      <section class="section page-section template-post-list">
+      <section class="section page-section music-index">
         <div class="section-heading article-page-heading">
           <nav class="page-trail" aria-label="Breadcrumb">
             <a class="trail-home" href="../../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8" /><path d="M5.5 10v10h13V10" /><path d="M9.5 20v-6h5v6" /></svg></a>
             <a href="../../index.html" data-text-key="navCategories">Categories</a>
             <a href="../index.html" data-text-key="navMusic">Music</a>
-            <span>Playlists</span>
+            <span data-text-key="navPosts">Posts</span>
           </nav>
-          <h1 class="page-title" data-text-key="musicArticles">Playlist Articles</h1>
+          <h1 class="page-title" data-text-key="musicArticles">Music Articles</h1>
         </div>
-        <div class="article-list article-card-list" aria-label="Playlist articles">
-          <section class="article-group">
-            <div class="article-card-grid">
-              <div class="article-card article-card-empty">
-                <strong data-text-key="noPostYet">No post yet</strong>
-                <a href="../../../categories/index.html" data-text-key="navAllCategories">All categories</a>
+        <div class="music-entries">
+          <article class="entry-row">
+            <img src="../../../assets/img/haiyue-zhongxing-song.svg" width="640" height="480" alt="" />
+            <div>
+              <div class="entry-meta">
+                <span data-text-key="tagGuitar">Guitar</span>
+                <time datetime="2026-12-20">2026/12/20</time>
+                <bdi>4:26</bdi>
               </div>
+              <h3><a class="entry" href="haiyue-zhongxing-song.html" lang="zh-Hant">海嶽中興頌</a></h3>
+              <p data-text-key="haiyueSummary">A three-verse chorus by Qin Xiaoyi and Huang Youdi, arranged for guitar in D shapes.</p>
+              <a class="entry-tool" href="../scores/haiyue-zhongxing-song.html" aria-describedby="haiyue-score">
+                <span data-text-key="openScore">Open guitar score</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </a>
+              <span hidden id="haiyue-score">海嶽中興頌</span>
             </div>
-          </section>
+          </article>
+          <article class="entry-row">
+            <img src="../../../assets/img/guoqi.svg" width="640" height="480" alt="" />
+            <div>
+              <div class="entry-meta">
+                <span data-text-key="tagGuitar">Guitar</span>
+                <time datetime="2026-12-20">2026/12/20</time>
+                <bdi>2:39</bdi>
+              </div>
+              <h3><a class="entry" href="guoqi.html" lang="zh-Hant">國旗</a></h3>
+              <p data-text-key="guoqiSummary">Chi Yuanyou’s 1935 solo recording, with a guitar part adapted from the piano.</p>
+              <a class="entry-tool" href="../scores/guoqi.html" aria-describedby="guoqi-score">
+                <span data-text-key="openScore">Open guitar score</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </a>
+              <span hidden id="guoqi-score">國旗</span>
+            </div>
+          </article>
+        </div>
+      </section>
         </div>
       </section>
     </main>
     <footer class="site-footer"><p>&copy; 2026 Akvius. Stay curious. Keep passions.</p></footer>
-    <script src="../../../assets/js/site-data.js"></script>
+    <script src="../../../assets/js/site-data.js?v=music-20261220"></script>
     <script src="../../../assets/js/site-config.js"></script>
     <script src="../../../assets/js/site-stats.js"></script>
     <script src="../../../assets/js/site-translations.js"></script>
     <script src="../../../assets/js/translations/zh-hant-map.js"></script>
     <script src="../../../assets/js/translations/ug-transliteration.js"></script>
-    <script src="../../../assets/js/translations/common.js"></script>
-    <script src="../../../assets/js/translations/posts/chaghatay-dictionary.js"></script>
-    <script src="../../../assets/js/script.js"></script>
+    <script src="../../../assets/js/translations/common.js?v=music-20261220"></script>
+    <script src="../../../assets/js/translations/posts/music.js"></script>
+    <script src="../../../assets/js/script.js?v=music-20261220"></script>
   </body>
 </html>

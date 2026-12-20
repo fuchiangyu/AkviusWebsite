@@ -1,0 +1,92 @@
+window.AkviusTranslations.register({
+  scoreDownload: {
+    en: "Download offline copy",
+    zhHans: "下载离线谱",
+    zhHant: "下載離線譜",
+    ugTrad: "تورسىز نۇسخىسىنى چۈشۈرۈش",
+  },
+  scoreFormat: {
+    en: "Interactive score in Traditional Chinese. Audio included.",
+    zhHans: "繁体中文互动谱，含音轨。",
+    zhHant: "繁體中文互動譜，含音軌。",
+    ugTrad: "ئەنئەنىۋى خەنزۇ يېزىقىدىكى ئاۋازلىق نوتا.",
+  },
+  songPractice: {
+    en: "On the guitar",
+    zhHans: "用吉他跟弹",
+    zhHant: "用吉他跟彈",
+    ugTrad: "گىتاردا تەڭكەش قىلىش",
+  },
+  haiyueCredits: {
+    en: "Words by Qin Xiaoyi · Music by Huang Youdi",
+    zhHans: "秦孝仪 词 · 黄友棣 曲",
+    zhHant: "秦孝儀 詞 · 黃友棣 曲",
+    ugTrad: "تېكىستى: چىن شياۋيى · مۇزىكىسى: خۇاڭ يۇدى",
+  },
+  haiyueParts: {
+    en: "Three verses, three calls",
+    zhHans: "三段合唱，三次呼唤",
+    zhHant: "三段合唱，三次呼喚",
+    ugTrad: "ئۈچ بۆلەك خور، ئۈچ قېتىملىق چاقىرىق",
+  },
+  haiyueIntro: {
+    en: "Listen for the two syllables repeated at the end of each verse. First comes 「國民」, then 「決心」, and finally 「中興」. The same musical gesture carries a different word each time. By the third verse, the turn into the refrain is familiar even before the voices reach it.",
+    zhHans: "听《海嶽中興頌》，不妨先留意每段末尾反复唱出的两个字。第一段是「國民」，第二段换成「決心」，到了第三段才唱出题名里的「中興」。三次呼唤落在相似的旋律上，听到后来，往往还没唱到那两个字，就知道副歌要来了。",
+    zhHant: "聽《海嶽中興頌》，不妨先留意每段末尾反覆唱出的兩個字。第一段是「國民」，第二段換成「決心」，到了第三段才唱出題名裡的「中興」。三次呼喚落在相似的旋律上，聽到後來，往往還沒唱到那兩個字，就知道副歌要來了。",
+    ugTrad: "《海嶽中興頌》نى ئاڭلىغاندا ھەر بۆلەكنىڭ ئاخىرىدا تەكرارلىنىدىغان ئىككى بوغۇمغا دىققەت قىلىپ بېقىڭ. بىرىنچىسىدە «國民»، ئىككىنچىسىدە «決心»، ئۈچىنچىسىدە ناخشا نامىدىكى «中興» ئېيتىلىدۇ. سۆزلەر ئۆزگىرىدۇ، لېكىن ئاھاڭدىن قايتۇرما بۆلەكنىڭ كېلىدىغانلىقىنى ئالدىن بىلگىلى بولىدۇ.",
+  },
+  haiyueEnding: {
+    en: "The verses move from the end of imperial rule through the war against Japan to a vision of reconstruction. The first two refrains circle back on themselves. The last one breaks the pattern with three long lines, each beginning with 「以無」, before the choir comes to rest.",
+    zhHans: "歌词从帝制的终结写到抗战，再写到建设。前两段的副歌都会回头再唱一遍，第三段却在这里拐了个弯。三个以「以無」起头的长句接连铺开，合唱一直唱到最后一个「成」字才收住。",
+    zhHant: "歌詞從帝制的終結寫到抗戰，再寫到建設。前兩段的副歌都會回頭再唱一遍，第三段卻在這裡拐了個彎。三個以「以無」起頭的長句接連鋪開，合唱一直唱到最後一個「成」字才收住。",
+    ugTrad: "ناخشا تېكىستىدە ئىمپېراتورلۇق تۈزۈمىنىڭ ئاخىرلىشىشى، ياپون باسقۇنچىلىرىغا قارشى ئۇرۇش ۋە قۇرۇلۇش تەسۋىرلىنىدۇ. ئالدىنقى ئىككى بۆلەكتە قايتۇرما تەكرارلىنىدۇ. ئاخىرقى بۆلەكتە بولسا «以無» بىلەن باشلانغان ئۈچ ئۇزۇن مىسرا ئۇلاپ ئېيتىلىپ، خور «成» دېگەن سۆز بىلەن ئاخىرلىشىدۇ.",
+  },
+  haiyuePlay: {
+    en: "The recording is in F, in 4/4 at about 116 BPM. Put a capo on the third fret and use D shapes. Let 「一旦」 lead into the bar: the first bass note falls on 「去」. Pick the bass on beats one and three, then brush the treble strings on two and four.",
+    zhHans: "原调 F，四四拍，每分钟约 116 拍。变调夹夹第三品，用 D 调指法。开头的「一旦」是弱起，先唱，等「去」字才拨下第一个低音。此后第一、三拍拨低音，第二、四拍轻扫高音弦。",
+    zhHant: "原調 F，四四拍，每分鐘約 116 拍。變調夾夾第三品，用 D 調指法。開頭的「一旦」是弱起，先唱，等「去」字才撥下第一個低音。此後第一、三拍撥低音，第二、四拍輕掃高音弦。",
+    ugTrad: "ئەسلى ئاھاڭى F، ئۆلچىمى 4/4، مىنۇتىغا تەخمىنەن 116 زەرب. كاپونى ئۈچىنچى پەردىگە قويۇپ، D بارماق ئۇسۇلىدا چېلىڭ. «一旦» نى ئاۋۋال ئېيتىپ، «去» دە تۇنجى باسنى چېكىڭ. بىرىنچى ۋە ئۈچىنچى زەربتە باسنى چېكىپ، ئىككىنچى ۋە تۆتىنچى زەربتە ئىنچىكە تارلارنى يېنىك سىلاڭ.",
+  },
+  haiyueTip: {
+    en: "The choir sings a little sharp. For a guitar in standard tuning, select 「校音」 to lower the recording by about 36 cents. In the coda, hold 「生」 as you move from Em to A7, then return to D on 「成」. The tablature shows exactly where the change falls.",
+    zhHans: "这份合唱录音的音高略高。用标准调弦跟弹时，可以选「校音」，把原唱降低约 36 音分。练尾声时打开六线谱，试着在「生」的拖音里从 Em 换到 A7，再在「成」字上回到 D。",
+    zhHant: "這份合唱錄音的音高略高。用標準調弦跟彈時，可以選「校音」，把原唱降低約 36 音分。練尾聲時打開六線譜，試著在「生」的拖音裡從 Em 換到 A7，再在「成」字上回到 D。",
+    ugTrad: "خورنىڭ ئاھاڭى سەل يۇقىرى. ئۆلچەملىك تەڭشەلگەن گىتار بىلەن تەڭكەش قىلغاندا «校音» نى تاللىسىڭىز، ئاۋاز تەخمىنەن 36 سېنت تۆۋەنلەيدۇ. ئاخىرىدا «生» سوزۇلغاندا Em دىن A7 گە يۆتكىلىپ، «成» دە D غا قايتىڭ.",
+  },
+  guoqiCredits: {
+    en: "Chi Yuanyou · Pathé Records · 1935",
+    zhHans: "池元又 独唱 · 百代唱片 · 1935 年",
+    zhHant: "池元又 獨唱 · 百代唱片 · 1935 年",
+    ugTrad: "چى يۈەنيۇ يالغۇز ئورۇنلىغان · Pathé · 1935",
+  },
+  guoqiParts: {
+    en: "Before the singing begins",
+    zhHans: "歌声响起之前",
+    zhHant: "歌聲響起之前",
+    ugTrad: "ناخشا باشلىنىشتىن بۇرۇن",
+  },
+  guoqiIntro: {
+    en: "The first voice on this 1935 Pathé recording of 「國旗」 (The National Flag) is the announcer’s. We hear the name of the company, then the school and the singer. A short piano prelude follows. It takes almost twenty-one seconds for Chi Yuanyou’s young voice to enter.",
+    zhHans: "这张 1935 年的百代唱片，开头先听到的是报幕。报幕人说出唱片公司、育英小学和演唱者的名字，钢琴随后接了进来。一直到第 21 秒前后，池元又的童声才唱出「看國旗」。",
+    zhHant: "這張 1935 年的百代唱片，開頭先聽到的是報幕。報幕人說出唱片公司、育英小學和演唱者的名字，鋼琴隨後接了進來。一直到第 21 秒前後，池元又的童聲才唱出「看國旗」。",
+    ugTrad: "1935-يىلى Pathé خاتىرىلىگەن 《國旗》 نىڭ بېشىدا ئاۋۋال رىياسەتچىنىڭ ئاۋازى ئاڭلىنىدۇ. ئۇ شىركەت، مەكتەپ ۋە ناخشىچىنىڭ نامىنى تونۇشتۇرىدۇ. قىسقا پىئانىنو مۇقەددىمىسىدىن كېيىن، تەخمىنەن 21-سېكۇنتتا چى يۈەنيۇنىڭ بالىلىق ئاۋازى ئاڭلىنىدۇ.",
+  },
+  guoqiInterlude: {
+    en: "Both verses begin by looking up at the flag, first against the sky, then among the clouds. Listen around 1:25. The voice drops out and the piano has just two bars to lead us back to the opening tune. In the second verse the gaze comes down to the market and the fields.",
+    zhHans: "两段都从抬头望旗写起。第一段望见的是天空，第二段换成了云间，接着目光落到市集与田野。听到 1 分 25 秒左右，人声停下，钢琴只用两小节，就把旋律带回了开头。",
+    zhHant: "兩段都從抬頭望旗寫起。第一段望見的是天空，第二段換成了雲間，接著目光落到市集與田野。聽到 1 分 25 秒左右，人聲停下，鋼琴只用兩小節，就把旋律帶回了開頭。",
+    ugTrad: "ھەر ئىككى بۆلەك بايراققا قاراشتىن باشلىنىدۇ. ئالدى بىلەن ئاسمان، ئاندىن بۇلۇتلار، بازار ۋە ئېتىزلار تەسۋىرلىنىدۇ. 1 مىنۇت 25 سېكۇنت ئەتراپىدا ناخشا توختاپ، پىئانىنو ئىككى تاكت ئىچىدە دەسلەپكى ئاھاڭغا قايتىدۇ.",
+  },
+  guoqiPlay: {
+    en: "The song is in B♭, in 4/4 at roughly 75 BPM. With a capo on the third fret, use G shapes. Sing the two pickup syllables 「看、國」 first. Play G on 「旗」, placing the bass at the start of each beat and a light strum on its second half.",
+    zhHans: "原调 B♭，四四拍，每分钟约 75 拍。变调夹夹第三品，用 G 调指法。起句的「看、國」先唱过去，等「旗」字落在第一拍，再弹 G。右手每拍前半拍拨根音，后半拍轻扫高音弦。",
+    zhHant: "原調 B♭，四四拍，每分鐘約 75 拍。變調夾夾第三品，用 G 調指法。起句的「看、國」先唱過去，等「旗」字落在第一拍，再彈 G。右手每拍前半拍撥根音，後半拍輕掃高音弦。",
+    ugTrad: "ئەسلى ئاھاڭى B♭، ئۆلچىمى 4/4، مىنۇتىغا تەخمىنەن 75 زەرب. كاپونى ئۈچىنچى پەردىگە قويۇپ، G بارماق ئۇسۇلىدا چېلىڭ. «看、國» نى ئېيتىپ بولغاندىن كېيىن «旗» دە G نى چېلىڭ. ھەر زەربنىڭ ئالدىنقى يېرىمىدا تۈپ ئاۋازنى چېكىپ، كېيىنكى يېرىمىدا ئىنچىكە تارلارنى يېنىك سىلاڭ.",
+  },
+  guoqiTip: {
+    en: "Try looping the last line with the original voice selected. The piano slows down with the singer. Let the final G ring a little longer rather than keeping the same pulse all the way to the end.",
+    zhHans: "跟练时可以切到「原唱」，点最后一句，再打开「單句」循环。听钢琴怎样跟着人声慢下来。最后一个 G 和弦多留一会儿，让弦自己慢慢静下来。",
+    zhHant: "跟練時可以切到「原唱」，點最後一句，再打開「單句」循環。聽鋼琴怎樣跟著人聲慢下來。最後一個 G 和弦多留一會兒，讓弦自己慢慢靜下來。",
+    ugTrad: "«原唱» نى تاللاپ، ئاخىرقى مىسرانى بېسىڭ ۋە «單句» نى ئېچىپ تەكرارلاڭ. پىئانىنو ناخشا ئاۋازى بىلەن تەڭ ئاستىلايدۇ. ئاخىرقى G ئاككوردىنىڭ ساداسى تەبىئىي پەسەيگۈچە سەل ساقلاڭ.",
+  },
+});
